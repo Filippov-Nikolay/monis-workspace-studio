@@ -32,7 +32,9 @@ export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsPr
       role="tablist"
       aria-label="Product categories"
       onKeyDown={onKeyDown}
-      className="relative grid auto-cols-fr grid-flow-col rounded-full bg-tile p-1"
+      className="relative grid rounded-full bg-tile p-1"
+      // Strictly equal columns: the sliding pill assumes every tab is 1/n wide.
+      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >
       {/* One pill that slides between tabs instead of each tab repainting. */}
       <span

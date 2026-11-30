@@ -126,7 +126,7 @@ export function WorkspaceStudio() {
 
   return (
     <>
-      <main className="mx-auto grid w-full max-w-[1680px] flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(400px,440px)] lg:gap-5 lg:px-5 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_460px]">
+      <main className="mx-auto grid w-full overflow-x-clip max-w-[1680px] flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(400px,440px)] lg:gap-5 lg:px-5 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_460px]">
         {/* Scene: sticky on phones so every tap below stays visible above. */}
         <section aria-label="Workspace preview" className="sticky top-0 z-20 lg:static lg:min-h-0">
           <WorkspacePreview
@@ -184,7 +184,7 @@ export function WorkspaceStudio() {
             id={PANEL_ID}
             role="tabpanel"
             aria-labelledby={tabId(active.id)}
-            className="lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:pb-1"
+            className="lg:-mx-3 lg:-mt-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden lg:px-3 lg:pb-3 lg:pt-1"
             style={{ "--dir": direction } as CSSProperties}
           >
             <p key={`hint-${active.id}`} className="card-in mb-2 text-xs font-medium text-ink-muted lg:mb-3 lg:text-[13px]">
@@ -224,7 +224,7 @@ export function WorkspaceStudio() {
               type="button"
               onClick={() => setSummaryOpen(true)}
               aria-haspopup="dialog"
-              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-green-strong hover:shadow-[0_18px_34px_-14px_rgba(31,77,58,0.9)] active:translate-y-0 active:bg-green-strong lg:h-14"
+              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-[background-color,box-shadow] duration-200 hover:bg-green-strong hover:shadow-[0_18px_34px_-12px_rgba(31,77,58,0.95)] active:bg-green-strong lg:h-14"
             >
               Rent your setup
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />

@@ -147,7 +147,7 @@ export const DESKS: readonly Desk[] = [
       width: 700,
       height: 342,
       surface: { y: 387, slots: { left: 344, center: 600, right: 846, edgeRight: 856 } },
-      floor: { y: 690, spots: { under: 800, beside: 1000 } },
+      floor: { y: 690, spots: { under: 800, beside: 962 } },
     },
   },
   {
@@ -163,7 +163,7 @@ export const DESKS: readonly Desk[] = [
       width: 740,
       height: 354,
       surface: { y: 379, slots: { left: 330, center: 600, right: 866, edgeRight: 876 } },
-      floor: { y: 690, spots: { under: 782, beside: 1020 } },
+      floor: { y: 690, spots: { under: 782, beside: 984 } },
     },
   },
   {
@@ -179,7 +179,7 @@ export const DESKS: readonly Desk[] = [
       width: 660,
       height: 330,
       surface: { y: 399, slots: { left: 362, center: 600, right: 830, edgeRight: 836 } },
-      floor: { y: 690, spots: { under: 786, beside: 980 } },
+      floor: { y: 690, spots: { under: 786, beside: 944 } },
     },
   },
 ];
@@ -226,15 +226,22 @@ const MONITOR_24 = {
   anchor: { x: 138, y: 219 },
   mount: { x: 138, y: 20 },
 };
+// Side screens are turned towards the user: a little narrower, case edge on the outer side.
+// Each shows its own part of a shared panorama, so they are separate drawings, not mirrors.
 const MONITOR_24_LEFT = {
-  src: "/scene/accessories/monitor-24-angled.svg",
-  width: 244,
-  height: 240,
-  anchor: { x: 124, y: 223 },
-  mount: { x: 122, y: 23 },
+  src: "/scene/accessories/monitor-24-left.svg",
+  width: 267,
+  height: 236,
+  anchor: { x: 137, y: 219 },
+  mount: { x: 137, y: 20 },
 };
-// Mirrored: anchor and mount points are mirrored by the scene builder.
-const MONITOR_24_RIGHT = { ...MONITOR_24_LEFT, flip: true };
+const MONITOR_24_RIGHT = {
+  src: "/scene/accessories/monitor-24-right.svg",
+  width: 267,
+  height: 236,
+  anchor: { x: 130, y: 219 },
+  mount: { x: 130, y: 20 },
+};
 /** A light bar clipped on one of the monitor layers ("main", "left", "center", "right"). */
 const lightBarOn = (screen: string): AccessoryLayer => ({
   id: `bar-${screen}`,
@@ -267,8 +274,8 @@ export const ACCESSORIES: readonly Accessory[] = [
         label: "2",
         fullName: "2 × 24-inch 4K Monitors",
         layers: [
-          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -98 }, z: 1 },
-          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 98 }, z: 1 },
+          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -104 }, z: 1 },
+          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 104 }, z: 1 },
         ],
       },
       {
@@ -276,9 +283,9 @@ export const ACCESSORIES: readonly Accessory[] = [
         label: "3",
         fullName: "3 × 24-inch 4K Monitors",
         layers: [
-          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -200 }, z: 1 },
+          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -212 }, z: 1 },
           { id: "center", ...MONITOR_24, place: { on: "surface", slot: "center" }, z: 2 },
-          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 200 }, z: 1 },
+          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 212 }, z: 1 },
         ],
       },
     ],
@@ -290,7 +297,7 @@ export const ACCESSORIES: readonly Accessory[] = [
     detail: "Clips on a screen, no glare",
     thumbnail: "/scene/accessories/monitor-light-bar.svg",
     requires: "monitors",
-    optionsLabel: "On",
+    optionsLabel: "Screen",
     options: [
       {
         id: "all",

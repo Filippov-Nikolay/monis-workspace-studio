@@ -5,7 +5,7 @@
     <filter id="b3" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
     <filter id="b6" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
     <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF6E0" stop-opacity="0.75"/>
+      <stop offset="0" stop-color="#FFF6E0" stop-opacity="0.32"/>
       <stop offset="1" stop-color="#FFF6E0" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
@@ -19,8 +19,8 @@
     </linearGradient>
   </defs>
   <!-- light washing down the screen and its soft glow -->
-  <polygon points="16,9 184,9 196,58 4,58" fill="url(#wash)" filter="url(#b6)"/>
-  <rect x="16" y="8" width="168" height="5" rx="2.5" fill="#FFF9EA" opacity="0.9" filter="url(#b3)"/>
+  <polygon points="20,9 180,9 188,46 12,46" fill="url(#wash)" filter="url(#b6)"/>
+  <rect x="18" y="8" width="164" height="4" rx="2" fill="#FFF9EA" opacity="0.6" filter="url(#b3)"/>
   <!-- clip block over the bezel -->
   <rect x="90" y="6" width="20" height="10" rx="2" fill="#1C1D20"/>
   <rect x="90" y="6" width="20" height="2" rx="1" fill="#6A6C72"/>

@@ -50,11 +50,15 @@ export function ProductCard({
 }: ProductCardProps) {
   const tile = layout === "tile";
   return (
+    // The outer box never moves and owns the hover; only the inner card lifts.
+    // Lifting the hovered element itself made it slip out from under a cursor
+    // resting on its edge, so hover flickered on and off endlessly.
+    <div className="group relative w-full">
     <div
-      className={`group relative w-full rounded-[20px] border transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out hover:-translate-y-0.5 ${
+      className={`rounded-[20px] border transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out group-hover:-translate-y-0.5 ${
         selected
-          ? "border-green bg-green-soft/60 shadow-[inset_0_0_0_1px_var(--color-green)] hover:shadow-[inset_0_0_0_1px_var(--color-green),0_14px_30px_-16px_rgba(31,77,58,0.55)]"
-          : "border-line bg-surface hover:border-ink/30 hover:bg-white hover:shadow-[0_14px_30px_-16px_rgba(60,40,20,0.45)]"
+          ? "border-green bg-green-soft/60 shadow-[inset_0_0_0_1px_var(--color-green)] group-hover:shadow-[inset_0_0_0_1px_var(--color-green),0_14px_30px_-16px_rgba(31,77,58,0.55)]"
+          : "border-line bg-surface group-hover:border-ink/30 group-hover:bg-white group-hover:shadow-[0_14px_30px_-16px_rgba(60,40,20,0.45)]"
       }`}
     >
       <button
@@ -92,6 +96,7 @@ export function ProductCard({
         <Mark selected={selected} mode={mode} layout={layout} />
       </button>
       {children}
+    </div>
     </div>
   );
 }
