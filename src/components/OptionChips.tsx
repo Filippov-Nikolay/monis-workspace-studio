@@ -18,13 +18,14 @@ export function OptionChips({ item, choices, value, onChange }: OptionChipsProps
   const noteId = `${item.id}-fit-note`;
   return (
     <div className="card-in mx-2 border-t border-green/15 px-1 pb-2.5 pt-2.5 lg:mx-3 lg:px-0 lg:pb-3">
-      <div className="flex items-center gap-3">
-        <span className="w-[4.5rem] shrink-0 text-xs font-medium text-ink-muted">{item.optionsLabel}</span>
+      {/* Phones: label above, so the choices get the full width and never truncate. */}
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
+        <span className="shrink-0 text-xs font-medium text-ink-muted sm:w-[4.5rem]">{item.optionsLabel}</span>
         <div
           role="group"
           aria-label={`${item.optionsLabel} for ${item.name}`}
           aria-describedby={blocked.length ? noteId : undefined}
-          className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-green/15"
+          className="grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-green/15 sm:flex-1"
         >
           {choices.map(({ option, reason }) => {
             const active = option.id === value;

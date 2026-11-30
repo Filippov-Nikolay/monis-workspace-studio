@@ -10,6 +10,8 @@ interface ProductCardProps {
   mode: "select" | "toggle";
   /** Phone layout: `tile` for a short list (3 across), `row` for longer ones. Desktop is always a row. */
   layout?: "tile" | "row";
+  /** Compact desktop row for long lists: smaller thumbnail, one-line detail. */
+  dense?: boolean;
   onActivate: (id: string) => void;
   /** Why this item can't go into the current setup (desk / screens), if it can't. */
   unavailable?: string | null;
@@ -67,6 +69,7 @@ export function ProductCard({
   selected,
   mode,
   layout = "tile",
+  dense = false,
   onActivate,
   unavailable = null,
   children,
@@ -93,12 +96,12 @@ export function ProductCard({
         aria-disabled={blocked || undefined}
         aria-describedby={unavailable ? noteId : undefined}
         onClick={() => !blocked && onActivate(product.id)}
-        className={`flex w-full touch-manipulation rounded-[20px] p-1.5 text-left transition-transform duration-150 active:scale-[0.985] lg:items-center lg:gap-4 lg:p-2 lg:pr-4 ${
+        className={`flex w-full touch-manipulation rounded-[20px] p-1.5 text-left transition-transform duration-150 active:scale-[0.985] lg:items-center lg:gap-4 lg:p-2 lg:pr-4 ${dense ? "lg:gap-3 lg:p-1.5 lg:pr-3" : ""} ${
           tile ? "max-lg:flex-col" : "max-lg:items-center max-lg:gap-3 max-lg:pr-3"
         }`}
       >
         <span
-          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 lg:h-[84px] lg:w-[116px] ${
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 ${dense ? "lg:h-16 lg:w-[88px]" : "lg:h-[84px] lg:w-[116px]"} ${
             tile ? "max-lg:aspect-[3/2] max-lg:w-full" : "max-lg:h-14 max-lg:w-[76px]"
           } ${selected ? "bg-[#d5e3d8]" : "bg-tile group-hover:bg-[#e9e0d2]"} ${blocked ? "opacity-50 grayscale" : ""}`}
         >
@@ -111,11 +114,11 @@ export function ProductCard({
         </span>
 
         <span className={`flex min-w-0 flex-1 flex-col ${tile ? "max-lg:px-1 max-lg:pb-1 max-lg:pt-2" : ""}`}>
-          <span className="text-[13px] font-semibold leading-tight text-ink lg:text-[15px]">
+          <span className={`text-[13px] font-semibold leading-tight text-ink ${dense ? "lg:text-sm" : "lg:text-[15px]"}`}>
             {product.name}
           </span>
           <span
-            className={`mt-1 text-[13px] leading-snug text-ink-muted ${tile ? "hidden lg:block" : "max-lg:text-xs"}`}
+            className={`mt-1 text-[13px] leading-snug text-ink-muted ${tile ? "hidden lg:block" : "max-lg:text-xs"} ${dense ? "lg:mt-0.5 lg:truncate lg:text-xs" : ""}`}
           >
             {product.detail}
           </span>

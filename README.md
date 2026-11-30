@@ -60,6 +60,33 @@ An accessory can `require` another. Adding a light bar also adds monitors, and r
 
 An option that no longer fits falls back to the first one that does. For example, "Middle" needs three screens. Scene placement is a pure function, `buildScene()` in `src/lib/scene.ts`.
 
+### Monitor arms and fit rules
+
+Each desk declares the mounts it supports, in `mounts`:
+
+| Desk | Mounts |
+|---|---|
+| Oak | clamp |
+| Graphite | clamp, grommet |
+| Teak | none (an apron and drawer run all round) |
+
+The arm's options are every combination of mount and layout:
+
+- **Mount:** clamp, grommet or stand.
+- **Layout:** all, each, 2 + 1 or 1 + 2.
+
+The options are grouped in a custom dropdown. Each layout lists its arm pieces per screen count, and each piece carries `holds` screens. An option fits when the desk has its mount and no piece exceeds the mount's `maxPerArm`: 2 for a clamp or a stand, 3 for a grommet.
+
+Options that don't fit stay visible but disabled, with the reason. Availability is judged on the setup you would get by adding the item, so adding an arm also brings monitors.
+
+While an arm is in the setup, screens switch to their stand-less drawings (`srcWhen`).
+
+### Navigating the panel
+
+Each category has a "None" choice: no desk, no chair, or no accessories. Without a desk, accessories show that they need one, and an empty setup can't be rented.
+
+Long categories are split into sections (the catalog `group` field). A sticky jump bar highlights the section you are in, and its chips scroll to a section when clicked.
+
 ### Remembering the setup
 
 The configuration and the open tab are saved to `localStorage`. When saved data is loaded, anything not in the catalog is dropped. A tiny inline script in `<head>` hides the builder until the saved setup has been restored in a layout effect, so the default setup never flashes. "Start over" resets to the default setup.
@@ -73,7 +100,8 @@ The configuration and the open tab are saved to `localStorage`. When saved data 
 | `CategoryTabs` | Desk / Chair / Accessories tabs (WAI-ARIA tabs, arrow keys). |
 | `ProductPicker` | Cards for the active category, generated from the catalog. |
 | `ProductCard` | One main button, one action: select an item, or add / remove it (`aria-pressed`). |
-| `OptionChips` | Option choice under an added accessory, showing only the options that fit the current setup. |
+| `OptionChips` | Segmented option choice under an added accessory; options that don't fit are disabled, with the reason shown. |
+| `OptionSelect` | Grouped dropdown (listbox pattern) for two-facet options like monitor arms, portalled above the panel. |
 | `SetupSummary` | Native `<dialog>` showing the same preview plus the exact item names, with an "Edit setup" action. |
 
 ### Adding a product

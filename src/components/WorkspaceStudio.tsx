@@ -180,7 +180,7 @@ export function WorkspaceStudio() {
           className="flex flex-col gap-3 px-4 pt-4 lg:min-h-0 lg:gap-5 lg:rounded-[28px] lg:bg-surface lg:p-6 lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.25)] xl:p-7"
         >
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="builder-title" className="font-display text-[22px] leading-tight lg:text-[34px]">
+            <h2 id="builder-title" className="panel-title font-display text-[22px] leading-tight lg:text-[34px]">
               Build your workspace
             </h2>
             <p className="flex shrink-0 items-baseline gap-3 text-xs text-ink-muted">
@@ -196,7 +196,7 @@ export function WorkspaceStudio() {
               )}
             </p>
           </div>
-          <p className="-mt-3 hidden text-[15px] leading-relaxed text-ink-muted lg:block">
+          <p className="panel-intro -mt-3 hidden text-[15px] leading-relaxed text-ink-muted lg:block">
             Choose a desk and a chair, then add what you need on top. The room updates as you go.
           </p>
 
@@ -206,7 +206,7 @@ export function WorkspaceStudio() {
             id={PANEL_ID}
             role="tabpanel"
             aria-labelledby={tabId(active.id)}
-            className="lg:-mx-3 lg:-mt-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden lg:px-3 lg:pb-3 lg:pt-1"
+            className="panel-scroll lg:-mx-3 lg:-mt-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden lg:px-3 lg:pb-6 lg:pt-1"
             style={{ "--dir": direction } as CSSProperties}
           >
             <div key={`hint-${active.id}`} className="card-in mb-2 flex items-center justify-between gap-3 lg:mb-3">

@@ -64,6 +64,8 @@ interface BaseProduct {
   id: string;
   name: string;
   detail: string;
+  /** Section the card is listed under when a category is long (e.g. "Screens"). */
+  group?: string;
   /** Thumbnail shown on the card — the very same drawing that appears in the room. */
   thumbnail: string;
 }
@@ -325,6 +327,7 @@ const lightBarOn = (screen: string): AccessoryLayer => ({
 export const ACCESSORIES: readonly Accessory[] = [
   {
     id: "monitors",
+    group: "Screens",
     category: "accessory",
     name: "4K Monitors",
     detail: "One, two or three screens",
@@ -363,6 +366,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: "monitor-light-bar",
+    group: "Screens",
     category: "accessory",
     name: "Monitor Light Bar",
     detail: "Clips on a screen, no glare",
@@ -384,6 +388,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: ARM,
+    group: "Screens",
     category: "accessory",
     name: "Monitor Arm",
     detail: "Lifts screens off the desk",
@@ -397,6 +402,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: "pc-tower",
+    group: "Computer",
     category: "accessory",
     name: "Workstation PC",
     detail: "Quiet mid-tower with Wi-Fi",
@@ -425,6 +431,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: "brass-desk-lamp",
+    group: "Desk extras",
     category: "accessory",
     name: "Architect Desk Lamp",
     detail: "Brass arms, warm light",
@@ -450,6 +457,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: "pothos-plant",
+    group: "Desk extras",
     category: "accessory",
     name: "Pothos Desk Plant",
     detail: "Ceramic pot, easy care",
