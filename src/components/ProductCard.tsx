@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- local vector thumbnails */
+import type { ReactNode } from "react";
 import type { Product } from "@/lib/catalog";
 import { CheckIcon, PlusIcon } from "./icons";
 
@@ -7,67 +8,90 @@ interface ProductCardProps {
   selected: boolean;
   /** `select` = pick one of many (desk, chair). `toggle` = add / remove (accessories). */
   mode: "select" | "toggle";
+  /** Phone layout: `tile` for a short list (3 across), `row` for longer ones. Desktop is always a row. */
+  layout?: "tile" | "row";
   onActivate: (id: string) => void;
+  /** Extra controls under the card (option picker). */
+  children?: ReactNode;
 }
 
 /** Selection mark: shape + icon + (on wide screens) a word, so it reads without colour. */
-function Mark({ selected, mode }: { selected: boolean; mode: ProductCardProps["mode"] }) {
+function Mark({ selected, mode, layout }: { selected: boolean; mode: ProductCardProps["mode"]; layout: "tile" | "row" }) {
   const label = mode === "toggle" ? (selected ? "Added" : "Add") : selected ? "Selected" : "Select";
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center gap-1 rounded-full border text-xs font-semibold transition-colors duration-200 max-lg:absolute max-lg:right-2 max-lg:top-2 max-lg:size-6 lg:h-8 lg:min-w-[5.75rem] lg:px-3 ${
+      className={`flex shrink-0 items-center justify-center gap-1 rounded-full border text-xs font-semibold transition-[background-color,border-color,color] duration-200 lg:h-8 lg:min-w-[5.75rem] lg:px-3 ${
+        layout === "tile" ? "max-lg:absolute max-lg:right-2 max-lg:top-2 max-lg:size-6" : "max-lg:size-7"
+      } ${
         selected
           ? "border-green bg-green text-white"
-          : "border-ink/15 bg-surface text-ink-muted group-hover:border-ink/35 group-hover:text-ink"
+          : "border-ink/15 bg-surface text-ink-muted group-hover:border-green group-hover:bg-green-soft group-hover:text-green"
       }`}
     >
       {selected ? (
         <CheckIcon className="size-3.5 lg:size-3" />
       ) : mode === "toggle" ? (
-        <PlusIcon className="size-3.5 lg:size-3" />
+        <PlusIcon className="size-3.5 transition-transform duration-200 group-hover:rotate-90 lg:size-3" />
       ) : null}
       <span className="hidden lg:inline">{label}</span>
     </span>
   );
 }
 
-/** One card, one action: select this item, or add / remove it. */
-export function ProductCard({ product, selected, mode, onActivate }: ProductCardProps) {
+/** One card, one main action: select this item, or add / remove it. */
+export function ProductCard({
+  product,
+  selected,
+  mode,
+  layout = "tile",
+  onActivate,
+  children,
+}: ProductCardProps) {
+  const tile = layout === "tile";
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={() => onActivate(product.id)}
-      className={`group relative flex w-full touch-manipulation rounded-[20px] border p-1.5 text-left transition-[background-color,border-color,box-shadow] duration-200 max-lg:flex-col lg:items-center lg:gap-4 lg:p-2 lg:pr-4 ${
+    <div
+      className={`group relative w-full rounded-[20px] border transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out hover:-translate-y-0.5 ${
         selected
-          ? "border-green bg-green-soft/60 shadow-[inset_0_0_0_1px_var(--color-green)]"
-          : "border-line bg-surface hover:border-ink/25 hover:bg-white"
+          ? "border-green bg-green-soft/60 shadow-[inset_0_0_0_1px_var(--color-green)] hover:shadow-[inset_0_0_0_1px_var(--color-green),0_14px_30px_-16px_rgba(31,77,58,0.55)]"
+          : "border-line bg-surface hover:border-ink/30 hover:bg-white hover:shadow-[0_14px_30px_-16px_rgba(60,40,20,0.45)]"
       }`}
     >
-      <span
-        className={`flex shrink-0 items-center justify-center rounded-[14px] transition-colors duration-200 max-lg:aspect-[3/2] max-lg:w-full lg:h-[84px] lg:w-[116px] ${
-          selected ? "bg-[#d5e3d8]" : "bg-tile"
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={() => onActivate(product.id)}
+        className={`flex w-full touch-manipulation rounded-[20px] p-1.5 text-left transition-transform duration-150 active:scale-[0.985] lg:items-center lg:gap-4 lg:p-2 lg:pr-4 ${
+          tile ? "max-lg:flex-col" : "max-lg:items-center max-lg:gap-3 max-lg:pr-3"
         }`}
       >
-        <img
-          src={product.thumbnail}
-          alt=""
-          draggable={false}
-          className="h-[70%] w-[74%] object-contain lg:h-[74%] lg:w-[80%]"
-        />
-      </span>
-
-      <span className="flex min-w-0 flex-1 flex-col px-1 pb-1 pt-2 lg:p-0">
-        <span className="text-[13px] font-semibold leading-tight text-ink lg:text-[15px]">
-          {product.name}
+        <span
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 lg:h-[84px] lg:w-[116px] ${
+            tile ? "max-lg:aspect-[3/2] max-lg:w-full" : "max-lg:h-14 max-lg:w-[76px]"
+          } ${selected ? "bg-[#d5e3d8]" : "bg-tile group-hover:bg-[#e9e0d2]"}`}
+        >
+          <img
+            src={product.thumbnail}
+            alt=""
+            draggable={false}
+            className="h-[78%] w-[84%] object-contain transition-transform duration-300 ease-out group-hover:scale-[1.08]"
+          />
         </span>
-        <span className="mt-1 hidden text-[13px] leading-snug text-ink-muted lg:block">
-          {product.detail}
-        </span>
-      </span>
 
-      <Mark selected={selected} mode={mode} />
-    </button>
+        <span className={`flex min-w-0 flex-1 flex-col ${tile ? "max-lg:px-1 max-lg:pb-1 max-lg:pt-2" : ""}`}>
+          <span className="text-[13px] font-semibold leading-tight text-ink lg:text-[15px]">
+            {product.name}
+          </span>
+          <span
+            className={`mt-1 text-[13px] leading-snug text-ink-muted ${tile ? "hidden lg:block" : "max-lg:text-xs"}`}
+          >
+            {product.detail}
+          </span>
+        </span>
+
+        <Mark selected={selected} mode={mode} layout={layout} />
+      </button>
+      {children}
+    </div>
   );
 }

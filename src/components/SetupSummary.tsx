@@ -13,7 +13,7 @@ interface SetupSummaryProps {
   onEdit: () => void;
 }
 
-function Row({ label, product }: { label: string; product: Product }) {
+function Row({ label, product, name }: { label: string; product: Product; name?: string }) {
   return (
     <li className="flex items-center gap-3 py-2 sm:py-2.5">
       <span className="flex size-11 shrink-0 sm:size-14 items-center justify-center rounded-xl bg-tile">
@@ -23,7 +23,7 @@ function Row({ label, product }: { label: string; product: Product }) {
         <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted">
           {label}
         </span>
-        <span className="block font-semibold text-ink">{product.name}</span>
+        <span className="block font-semibold text-ink">{name ?? product.name}</span>
       </span>
     </li>
   );
@@ -83,8 +83,8 @@ export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
               <ul className="divide-y divide-line">
                 <Row label="Desk" product={desk} />
                 <Row label="Chair" product={chair} />
-                {accessories.map((a) => (
-                  <Row key={a.id} label="Accessory" product={a} />
+                {accessories.map(({ item, name }) => (
+                  <Row key={item.id} label="Accessory" product={item} name={name} />
                 ))}
               </ul>
               {accessories.length === 0 && (

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 276 236" width="276" height="236">
+  <!-- 24-inch monitor, facing the camera. Foot contact at (108, 199). -->
+  <defs>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="b12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E7D9C3"/>
+      <stop offset="0.45" stop-color="#F2D7AE"/>
+      <stop offset="0.7" stop-color="#E3B98C"/>
+      <stop offset="1" stop-color="#B88E6A"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF6DF"/>
+      <stop offset="1" stop-color="#F6D39E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glare" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="0.41" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="alu" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9EAEC"/>
+      <stop offset="0.4" stop-color="#C9CBCE"/>
+      <stop offset="1" stop-color="#8E9095"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E2F32"/>
+      <stop offset="1" stop-color="#151517"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="4" y="4" width="208" height="118"/></clipPath>
+  </defs>
+  <rect x="10" y="10" width="196" height="116" rx="8" fill="#FFF3DE" opacity="0.35" filter="url(#b12)"/>
+  <polygon points="68,199 148,199 186,204 92,205" fill="#1A1008" opacity="0.22" filter="url(#b4)"/>
+  <ellipse cx="108" cy="199" rx="44" ry="3.2" fill="#1A1008" opacity="0.45" filter="url(#b2)"/>
+  <rect x="100" y="120" width="16" height="72" fill="url(#alu)"/>
+  <rect x="100" y="120" width="16" height="10" fill="#000" opacity="0.35"/>
+  <rect x="101" y="130" width="2" height="62" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M70 191 L146 191 L153 198 L63 198 Z" fill="url(#alu)"/>
+  <rect x="63" y="197.5" width="90" height="2.5" fill="#7E8085"/>
+  <rect x="0" y="0" width="216" height="134" rx="4" fill="url(#bezel)"/>
+  <rect x="0.5" y="0.5" width="215" height="1.6" rx="0.8" fill="#6A6C70" opacity="0.8"/>
+  <g clip-path="url(#screen)">
+    <rect x="4" y="4" width="208" height="118" fill="url(#sky)"/>
+    <circle cx="146" cy="56" r="30" fill="url(#sun)"/>
+    <g filter="url(#soft)">
+      <path d="M4 90 C38 72 68 82 98 72 C128 60 164 72 212 62 L212 122 L4 122 Z" fill="#91A68C"/>
+      <path d="M4 105 C48 92 88 100 128 90 C160 84 190 90 212 85 L212 122 L4 122 Z" fill="#4E6A58"/>
+    </g>
+    <rect x="4" y="4" width="208" height="118" fill="url(#glare)"/>
+  </g>
+  <rect x="0" y="122" width="216" height="12" rx="2" fill="url(#bezel)"/>
+</svg>

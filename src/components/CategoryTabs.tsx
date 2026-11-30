@@ -58,8 +58,8 @@ export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsPr
             aria-controls={panelId}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
-            className={`relative z-10 flex h-10 touch-manipulation items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors duration-300 sm:px-3 ${
-              selected ? "text-ink" : "text-ink-muted hover:text-ink"
+            className={`relative z-10 flex h-10 touch-manipulation items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-[color,background-color] duration-200 sm:px-3 ${
+              selected ? "text-ink" : "text-ink-muted hover:bg-surface/55 hover:text-ink"
             }`}
           >
             {tab.label}

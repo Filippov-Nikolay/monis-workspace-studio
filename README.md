@@ -40,6 +40,30 @@ SVG was chosen over photos or 3D because I could actually produce a complete, co
 
 `useWorkspaceConfig` (`src/lib/workspace-config.ts`) holds the only configuration: `{ deskId, chairId, accessoryIds }`. A reducer guarantees there is always exactly one desk and one chair, and that accessories toggle independently. `resolveConfig()` turns those ids into catalog items. The scene, the cards and the summary all read from this one object. The summary is a modal over the builder, not a separate route, so going back never loses your selection.
 
+### Accessory options
+
+Some accessories have options, defined in the catalog:
+
+- **Monitors:** 1, 2 or 3 screens.
+- **PC:** under, beside or on the desk.
+- **Monitor light bar:** all, left, middle or right screen.
+
+Each option lists one or more layers, and each layer is placed in one of three ways:
+
+- **`surface`.** A named tabletop slot plus an offset. The layer can `yieldTo` another slot: the plant steps aside when a PC stands on the desk.
+- **`floor`.** A named spot around the desk, under it or beside it. Each desk defines where these spots are.
+- **`mount`.** Clipped onto another accessory's layer at that layer's `mount` point. This is how a light bar sits on a specific screen.
+
+Options that share a layer id move that layer instead of swapping it. For example, going from 2 to 3 screens slides the side screens outwards.
+
+An accessory can `require` another. Adding a light bar also adds monitors, and removing the monitors removes the light bar.
+
+An option that no longer fits falls back to the first one that does. For example, "Middle" needs three screens. Scene placement is a pure function, `buildScene()` in `src/lib/scene.ts`.
+
+### Remembering the setup
+
+The configuration and the open tab are saved to `localStorage`. When saved data is loaded, anything not in the catalog is dropped. A tiny inline script in `<head>` hides the builder until the saved setup has been restored in a layout effect, so the default setup never flashes. "Start over" resets to the default setup.
+
 ### Components
 
 | Component | Responsibility |
@@ -48,7 +72,8 @@ SVG was chosen over photos or 3D because I could actually produce a complete, co
 | `WorkspacePreview` | Renders a config as the room. Used by both the builder (`variant="stage"`) and the summary (`variant="summary"`). |
 | `CategoryTabs` | Desk / Chair / Accessories tabs (WAI-ARIA tabs, arrow keys). |
 | `ProductPicker` | Cards for the active category, generated from the catalog. |
-| `ProductCard` | One button, one action: select an item, or add / remove it (`aria-pressed`). |
+| `ProductCard` | One main button, one action: select an item, or add / remove it (`aria-pressed`). |
+| `OptionChips` | Option choice under an added accessory, showing only the options that fit the current setup. |
 | `SetupSummary` | Native `<dialog>` showing the same preview plus the exact item names, with an "Edit setup" action. |
 
 ### Adding a product

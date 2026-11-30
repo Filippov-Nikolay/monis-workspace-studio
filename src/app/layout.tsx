@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { RESTORE_GUARD_SCRIPT } from "@/lib/saved-setup";
 import "./globals.css";
 
 const sans = Manrope({ variable: "--font-sans-family", subsets: ["latin"] });
@@ -20,7 +21,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable} antialiased`}>
+    // The guard script may set data-restoring on <html> before React hydrates.
+    <html lang="en" className={`${sans.variable} ${display.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: RESTORE_GUARD_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

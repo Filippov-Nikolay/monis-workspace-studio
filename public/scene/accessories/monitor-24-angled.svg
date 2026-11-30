@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 244 240" width="244" height="240">
+  <!-- 24-inch monitor turned towards the centre: its outer (left) edge is closer
+       to the camera, so it reads taller. Mirror it for the right-hand screen.
+       Foot contact at (94, 203). -->
+  <defs>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="b12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E7D9C3"/>
+      <stop offset="0.45" stop-color="#F2D7AE"/>
+      <stop offset="0.7" stop-color="#E3B98C"/>
+      <stop offset="1" stop-color="#B88E6A"/>
+    </linearGradient>
+    <linearGradient id="dim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="alu" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E9EAEC"/>
+      <stop offset="0.4" stop-color="#C9CBCE"/>
+      <stop offset="1" stop-color="#8E9095"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#34353A"/>
+      <stop offset="1" stop-color="#141416"/>
+    </linearGradient>
+    <clipPath id="screen"><polygon points="7,6 177,11 177,123 7,128"/></clipPath>
+  </defs>
+  <polygon points="10,10 176,14 176,124 10,128" fill="#FFF3DE" opacity="0.3" filter="url(#b12)"/>
+  <polygon points="58,203 130,203 166,208 80,209" fill="#1A1008" opacity="0.22" filter="url(#b4)"/>
+  <ellipse cx="94" cy="203" rx="40" ry="3" fill="#1A1008" opacity="0.45" filter="url(#b2)"/>
+  <!-- stand -->
+  <rect x="87" y="126" width="14" height="70" fill="url(#alu)"/>
+  <rect x="87" y="126" width="14" height="10" fill="#000" opacity="0.35"/>
+  <rect x="88" y="136" width="2" height="60" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M58 195 L128 195 L134 202 L52 202 Z" fill="url(#alu)"/>
+  <rect x="52" y="201.5" width="82" height="2.5" fill="#7E8085"/>
+  <!-- panel in perspective -->
+  <polygon points="0,0 184,6 184,134 0,140" fill="url(#bezel)"/>
+  <polygon points="0,0 184,6 184,7.5 0,1.5" fill="#6A6C70" opacity="0.8"/>
+  <g clip-path="url(#screen)">
+    <rect x="0" y="0" width="184" height="140" fill="url(#sky)"/>
+    <g filter="url(#soft)">
+      <path d="M0 96 C30 78 60 88 90 78 C120 66 150 78 184 70 L184 140 L0 140 Z" fill="#91A68C"/>
+      <path d="M0 112 C40 98 80 106 116 96 C144 90 166 96 184 92 L184 140 L0 140 Z" fill="#4E6A58"/>
+    </g>
+    <rect x="0" y="0" width="184" height="140" fill="url(#dim)"/>
+    <polygon points="7,6 90,9 40,128 7,128" fill="#FFFFFF" opacity="0.07"/>
+  </g>
+</svg>

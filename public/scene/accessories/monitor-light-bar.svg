@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 260 110" width="260" height="110">
+  <!-- Monitor light bar: clips onto the top edge of a screen. Bar bottom centre
+       (100, 9) sits on the screen's top edge; it washes the screen top with light. -->
+  <defs>
+    <filter id="b3" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="b6" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF6E0" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#FFF6E0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B5D62"/>
+      <stop offset="0.35" stop-color="#2E2F33"/>
+      <stop offset="1" stop-color="#141416"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8C8F95"/>
+      <stop offset="1" stop-color="#3A3B3F"/>
+    </linearGradient>
+  </defs>
+  <!-- light washing down the screen and its soft glow -->
+  <polygon points="16,9 184,9 196,58 4,58" fill="url(#wash)" filter="url(#b6)"/>
+  <rect x="16" y="8" width="168" height="5" rx="2.5" fill="#FFF9EA" opacity="0.9" filter="url(#b3)"/>
+  <!-- clip block over the bezel -->
+  <rect x="90" y="6" width="20" height="10" rx="2" fill="#1C1D20"/>
+  <rect x="90" y="6" width="20" height="2" rx="1" fill="#6A6C72"/>
+  <!-- the bar -->
+  <rect x="8" y="0" width="184" height="9" rx="4.5" fill="url(#bar)"/>
+  <rect x="12" y="1" width="176" height="1.6" rx="0.8" fill="#A4A7AD" opacity="0.8"/>
+  <rect x="8" y="0" width="7" height="9" rx="3.5" fill="url(#cap)"/>
+  <rect x="185" y="0" width="7" height="9" rx="3.5" fill="url(#cap)"/>
+  <rect x="20" y="7.4" width="160" height="1.6" rx="0.8" fill="#FFF4D6"/>
+</svg>

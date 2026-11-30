@@ -3,17 +3,8 @@
 /* eslint-disable @next/next/no-img-element -- local vector layers, no optimisation needed */
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { preload } from "react-dom";
-import {
-  ACCESSORIES,
-  ALL_SCENE_ASSETS,
-  CHAIRS,
-  DESKS,
-  LAYER_Z,
-  SCENE,
-  placeAccessory,
-  type Accessory,
-  type SceneBox,
-} from "@/lib/catalog";
+import { ALL_SCENE_ASSETS, SCENE } from "@/lib/catalog";
+import { LAYER_ORDER, buildScene, type SceneLayer } from "@/lib/scene";
 import type { ResolvedWorkspace } from "@/lib/workspace-config";
 import { usePresence } from "@/lib/use-presence";
 
@@ -28,22 +19,21 @@ interface WorkspacePreviewProps {
 
 const { world } = SCENE;
 
-/** Position of a box in scene units, as percentages of the world (the full room drawing). */
-function boxStyle(box: Omit<SceneBox, "src">, z: number): CSSProperties {
+/** Position of a layer in scene units, as percentages of the world (the full room drawing). */
+function layerStyle(l: SceneLayer): CSSProperties {
   return {
-    left: `${((box.x - world.x) / world.width) * 100}%`,
-    top: `${((box.y - world.y) / world.height) * 100}%`,
-    width: `${(box.width / world.width) * 100}%`,
-    height: `${(box.height / world.height) * 100}%`,
-    zIndex: z,
+    left: `${((l.x - world.x) / world.width) * 100}%`,
+    top: `${((l.y - world.y) / world.height) * 100}%`,
+    width: `${(l.width / world.width) * 100}%`,
+    height: `${(l.height / world.height) * 100}%`,
+    zIndex: l.z,
   };
 }
 
 /**
  * Framing: scale so the framing box fits the stage (contain), centre it, and let
  * the larger room drawing fill whatever is left (cover). Pure CSS via container
- * units, so it follows any stage size with no measuring. `.scene-world` in
- * globals.css picks the wide or compact set by container width.
+ * units; `.scene-world` in globals.css picks the wide or compact set by width.
  */
 function framingVars(): CSSProperties {
   const vars: Record<string, string> = {};
@@ -58,27 +48,19 @@ function framingVars(): CSSProperties {
 }
 const FRAMING_VARS = framingVars();
 
-function Layer({
-  src,
-  style,
-  exiting,
-  moves,
-  onExited,
-}: {
-  src: string;
-  style: CSSProperties;
-  exiting: boolean;
-  /** Accessories glide to the new tabletop height when the desk changes. */
-  moves?: boolean;
-  onExited: () => void;
-}) {
+function Layer({ layer, exiting, onExited }: { layer: SceneLayer; exiting: boolean; onExited: () => void }) {
   return (
     <div
-      className={`absolute ${exiting ? "layer-out" : "layer-in"} ${moves ? "layer-move" : ""}`}
-      style={style}
+      className={`absolute ${exiting ? "layer-out" : "layer-in"} ${layer.moves ? "layer-move" : ""}`}
+      style={layerStyle(layer)}
       onAnimationEnd={exiting ? onExited : undefined}
     >
-      <img src={src} alt="" draggable={false} className="h-full w-full select-none" />
+      <img
+        src={layer.src}
+        alt=""
+        draggable={false}
+        className={`h-full w-full select-none ${layer.flip ? "-scale-x-100" : ""}`}
+      />
     </div>
   );
 }
@@ -93,9 +75,9 @@ export function describeWorkspace({ desk, chair, accessories }: ResolvedWorkspac
 /**
  * Renders a configuration as one room.
  *
- * Layers are always emitted in catalog order (current and leaving items
- * interleaved). Reordering keyed DOM nodes would restart their CSS animation,
- * which made the remaining accessories blink when one was removed.
+ * Layers are always emitted in the fixed LAYER_ORDER (current and leaving
+ * items interleaved). Reordering keyed DOM nodes would replay their entrance
+ * animation, which is what made other accessories blink.
  */
 export function WorkspacePreview({
   workspace,
@@ -105,14 +87,24 @@ export function WorkspacePreview({
 }: WorkspacePreviewProps) {
   ALL_SCENE_ASSETS.forEach((src) => preload(src, { as: "image", fetchPriority: "low" }));
 
-  const { desk, chair, accessories } = workspace;
-  const desks = useMemo(() => [desk], [desk]);
-  const chairs = useMemo(() => [chair], [chair]);
+  const scene = useMemo(() => buildScene(workspace), [workspace]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a desk/chair layer only depends on which desk/chair
+  const desks = useMemo(() => [scene.desk], [workspace.desk]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const chairs = useMemo(() => [scene.chair], [workspace.chair]);
   const deskPresence = usePresence(desks, { single: true });
   const chairPresence = usePresence(chairs, { single: true });
-  const accessoryPresence = usePresence<Accessory>(accessories);
+  const accessoryPresence = usePresence(scene.accessories);
 
-  const isLeaving = (list: readonly { id: string }[], id: string) => list.some((i) => i.id === id);
+  const current = new Map([...desks, ...scene.accessories, ...chairs].map((l) => [l.id, l]));
+  const leaving = new Map(
+    [...deskPresence.exiting, ...accessoryPresence.exiting, ...chairPresence.exiting].map((l) => [l.id, l]),
+  );
+  const finishExit = (id: string) => {
+    deskPresence.finishExit(id);
+    accessoryPresence.finishExit(id);
+    chairPresence.finishExit(id);
+  };
 
   return (
     <div
@@ -128,46 +120,16 @@ export function WorkspacePreview({
           draggable={false}
           className="absolute inset-0 h-full w-full select-none"
         />
-
-        {DESKS.map((d) => {
-          const current = d.id === desk.id;
-          if (!current && !isLeaving(deskPresence.exiting, d.id)) return null;
+        {LAYER_ORDER.map((id) => {
+          const layer = current.get(id) ?? leaving.get(id);
+          if (!layer) return null;
+          const exiting = !current.has(id);
           return (
             <Layer
-              key={d.id}
-              src={d.scene.src}
-              style={boxStyle(d.scene, LAYER_Z.desk + (current ? 1 : 0))}
-              exiting={!current}
-              onExited={() => deskPresence.finishExit(d.id)}
-            />
-          );
-        })}
-
-        {ACCESSORIES.map((a) => {
-          const current = accessories.some((x) => x.id === a.id);
-          if (!current && !isLeaving(accessoryPresence.exiting, a.id)) return null;
-          return (
-            <Layer
-              key={a.id}
-              src={a.scene.src}
-              style={boxStyle(placeAccessory(a, desk), LAYER_Z.accessory + a.scene.z)}
-              exiting={!current}
-              moves
-              onExited={() => accessoryPresence.finishExit(a.id)}
-            />
-          );
-        })}
-
-        {CHAIRS.map((c) => {
-          const current = c.id === chair.id;
-          if (!current && !isLeaving(chairPresence.exiting, c.id)) return null;
-          return (
-            <Layer
-              key={c.id}
-              src={c.scene.src}
-              style={boxStyle(c.scene, LAYER_Z.chair + (current ? 1 : 0))}
-              exiting={!current}
-              onExited={() => chairPresence.finishExit(c.id)}
+              key={id}
+              layer={exiting ? { ...layer, z: layer.z - 1 } : layer}
+              exiting={exiting}
+              onExited={() => finishExit(id)}
             />
           );
         })}

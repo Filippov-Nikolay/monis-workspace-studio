@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useRef, useState, type CSSProperties } from "react";
-import { CATEGORIES, getAccessory, getChair, getDesk, type Category } from "@/lib/catalog";
-import { useWorkspaceConfig } from "@/lib/workspace-config";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { CATEGORIES, getAccessory, getChair, getDesk, getOption, type Category } from "@/lib/catalog";
+import { loadSetup, saveSetup } from "@/lib/saved-setup";
+import { DEFAULT_CONFIG, useWorkspaceConfig } from "@/lib/workspace-config";
 import { CategoryTabs, tabId } from "./CategoryTabs";
 import { ProductPicker } from "./ProductPicker";
 import { SetupSummary } from "./SetupSummary";
@@ -19,8 +20,19 @@ const CATEGORY_HINT: Record<Category, string> = {
 
 /** Owns the configuration and wires the builder, the scene and the summary to it. */
 export function WorkspaceStudio() {
-  const { config, resolved, selectDesk, selectChair, toggleAccessory } = useWorkspaceConfig();
+  const {
+    config,
+    resolved,
+    selectDesk,
+    selectChair,
+    toggleAccessory,
+    setAccessoryOption,
+    replaceConfig,
+  } = useWorkspaceConfig();
   const [activeCategory, setActiveCategory] = useState<Category>("desk");
+  const [restored, setRestored] = useState(false);
+  // Bumped when a setup is loaded wholesale, so the room re-mounts instead of animating a swap.
+  const [sceneKey, setSceneKey] = useState(0);
   const [direction, setDirection] = useState(1);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -58,6 +70,46 @@ export function WorkspaceStudio() {
     },
     [config.accessoryIds, toggleAccessory],
   );
+  const onAccessoryOption = useCallback(
+    (id: string, optionId: string) => {
+      setAccessoryOption(id, optionId);
+      const item = getAccessory(id);
+      if (item) setAnnouncement(`${getOption(item, optionId).label} selected for ${item.name}`);
+    },
+    [setAccessoryOption],
+  );
+
+  // Restore the last setup before the first paint (the <head> guard keeps the
+  // builder hidden until then, so the default setup never flashes)…
+  // Syncing once from an external store (localStorage) is what effects are for;
+  // it must be a layout effect so the restored setup is what first paints.
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useLayoutEffect(() => {
+    const saved = loadSetup();
+    if (saved) {
+      replaceConfig(saved.config);
+      setActiveCategory(saved.category);
+      setSceneKey((k) => k + 1);
+    }
+    setRestored(true);
+    delete document.documentElement.dataset.restoring;
+  }, [replaceConfig]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  // …and remember every change afterwards.
+  useEffect(() => {
+    if (restored) saveSetup({ config, category: activeCategory });
+  }, [restored, config, activeCategory]);
+
+  const isDefault =
+    config.deskId === DEFAULT_CONFIG.deskId &&
+    config.chairId === DEFAULT_CONFIG.chairId &&
+    config.accessoryIds.length === 0;
+  const startOver = useCallback(() => {
+    replaceConfig(DEFAULT_CONFIG);
+    setActiveCategory("desk");
+    setAnnouncement("Setup reset to the default desk and chair");
+  }, [replaceConfig]);
 
   const closeSummary = useCallback(() => {
     setSummaryOpen(false);
@@ -68,7 +120,7 @@ export function WorkspaceStudio() {
   const tabs = CATEGORIES.map((c) => ({
     id: c.id,
     label: c.label,
-    count: c.id === "accessory" ? config.accessoryIds.length : undefined,
+    count: c.id === "accessory" ? resolved.accessories.length : undefined,
   }));
   const itemCount = 2 + resolved.accessories.length;
 
@@ -78,6 +130,7 @@ export function WorkspaceStudio() {
         {/* Scene: sticky on phones so every tap below stays visible above. */}
         <section aria-label="Workspace preview" className="sticky top-0 z-20 lg:static lg:min-h-0">
           <WorkspacePreview
+            key={sceneKey}
             workspace={resolved}
             className="h-[40svh] min-h-[230px] max-h-[440px] w-full shadow-[0_1px_0_rgba(40,30,20,0.08)] lg:h-full lg:max-h-none lg:rounded-[28px] lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.35)]"
           >
@@ -108,7 +161,18 @@ export function WorkspaceStudio() {
             <h2 id="builder-title" className="font-display text-[22px] leading-tight lg:text-[34px]">
               Build your workspace
             </h2>
-            <p className="shrink-0 text-xs text-ink-muted lg:hidden">{itemCount} items</p>
+            <p className="flex shrink-0 items-baseline gap-3 text-xs text-ink-muted">
+              <span className="lg:hidden">{itemCount} items</span>
+              {!isDefault && (
+                <button
+                  type="button"
+                  onClick={startOver}
+                  className="touch-manipulation lg:hidden rounded-full px-1 font-semibold text-ink-muted underline decoration-ink/25 underline-offset-4 transition-colors hover:text-green hover:decoration-green "
+                >
+                  Start over
+                </button>
+              )}
+            </p>
           </div>
           <p className="-mt-3 hidden text-[15px] leading-relaxed text-ink-muted lg:block">
             Choose a desk and a chair, then add what you need on top. The room updates as you go.
@@ -131,15 +195,28 @@ export function WorkspaceStudio() {
               category={active.id}
               items={active.items}
               config={config}
+              resolved={resolved}
               onSelectDesk={onSelectDesk}
               onSelectChair={onSelectChair}
               onToggleAccessory={onToggleAccessory}
+              onAccessoryOption={onAccessoryOption}
             />
           </div>
 
           <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-milk/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mx-0 lg:border-line lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-5 lg:backdrop-blur-none">
             <div className="mb-3 hidden items-baseline justify-between text-sm lg:flex">
-              <span className="text-ink-muted">Your setup</span>
+              <span className="flex items-baseline gap-3 text-ink-muted">
+                Your setup
+                {!isDefault && (
+                  <button
+                    type="button"
+                    onClick={startOver}
+                    className="rounded-full px-1 text-[13px] font-semibold underline decoration-ink/25 underline-offset-4 transition-colors hover:text-green hover:decoration-green"
+                  >
+                    Start over
+                  </button>
+                )}
+              </span>
               <span className="font-semibold text-ink">{itemCount} items</span>
             </div>
             <button
@@ -147,10 +224,10 @@ export function WorkspaceStudio() {
               type="button"
               onClick={() => setSummaryOpen(true)}
               aria-haspopup="dialog"
-              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-colors hover:bg-green-strong active:bg-green-strong lg:h-14"
+              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-green-strong hover:shadow-[0_18px_34px_-14px_rgba(31,77,58,0.9)] active:translate-y-0 active:bg-green-strong lg:h-14"
             >
               Rent your setup
-              <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+              <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
         </section>

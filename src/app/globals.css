@@ -40,6 +40,13 @@ body {
   outline-offset: 3px;
 }
 
+/* While a saved setup is being restored, hide the builder so the default
+   setup never flashes (see RESTORE_GUARD_SCRIPT). */
+html[data-restoring] .scene-stage,
+html[data-restoring] #product-panel {
+  visibility: hidden;
+}
+
 /* Lock page scroll behind the summary dialog. */
 html:has(dialog[open]) {
   overflow: hidden;
