@@ -22,6 +22,7 @@ The room is a layered 2D illustration. Every asset is a hand-drawn SVG in `publi
 - **Desks** store their box in the scene plus a `surface` anchor: the tabletop height and the x position of three slots (`left`, `center`, `right`). The three desks have different heights and widths.
 - **Accessories** store which slot they use and the point in their own drawing that touches the table (`anchor`). `placeAccessory()` maps that point onto the current desk's slot. When you change desks, the monitor, lamp and plant glide to the new tabletop.
 - **Chairs** are drawn so their feet sit on the same floor line, which keeps the floor consistent when you swap chairs.
+- **Framing.** The room drawing is larger than the furnished area (2400 × 1400 units). The stage is a CSS size container. The room scales so a framing box (`SCENE.framing`) always fits, and the rest of the room fills the space like a cropped photo. A wide box is used on large stages, and a tighter one on phones and in the summary, so the furniture appears about 1.5× larger there. This is pure CSS with container units: no measuring and no resize listeners.
 - Layer order lives in the data (`LAYER_Z` plus a per-accessory `z`).
 - A card thumbnail is the same SVG file that appears in the room, so the preview always matches the card.
 
@@ -51,6 +52,8 @@ Add one entry to `DESKS`, `CHAIRS` or `ACCESSORIES` in `src/lib/catalog.ts` and 
 
 ### Motion and accessibility
 
+- Layers are always rendered in catalog order. This means a removed accessory never makes React move the others' DOM nodes, which would replay their entrance animation and cause a blink.
+- When the tab changes, a single pill indicator slides between tabs, and the cards ease in from the direction you moved.
 - Only the swapped item animates, with a fade and a small lift of about 280 ms. Layers are keyed by product id, and for the desk and chair `usePresence` keeps only the most recently replaced item, so rapid clicks always show the latest choice and never queue old animations.
 - `prefers-reduced-motion` turns off transitions. Exit animations still end immediately, so layers are cleaned up.
 - A selected card shows a green frame, a check badge and the label "Selected" / "Added", so selection doesn't rely on colour alone. Buttons carry `aria-pressed`, focus rings are visible, and a polite live region announces each change.

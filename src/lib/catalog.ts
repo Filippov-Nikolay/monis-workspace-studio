@@ -9,9 +9,21 @@
  */
 
 export const SCENE = {
+  /** Furnished area: furniture coordinates live in x 0..1200, floor at y 680 (desk) / 760 (chair). */
   width: 1200,
   height: 800,
+  /** The room is drawn larger than the furnished area so it can be cropped like a photo. */
+  world: { x: -600, y: -400, width: 2400, height: 1400 },
   room: "/scene/room.svg",
+  /**
+   * What must always stay in frame. The stage scales so this box fits (contain)
+   * and lets the rest of the room fill the space (cover).
+   * `wide` for roomy stages, `compact` for narrow ones (phones, the summary).
+   */
+  framing: {
+    wide: { x: 0, y: 40, width: 1200, height: 760 },
+    compact: { x: 240, y: 140, width: 760, height: 660 },
+  },
 } as const;
 
 /** Stacking order of scene groups. Accessories add their own `z` on top of the base. */

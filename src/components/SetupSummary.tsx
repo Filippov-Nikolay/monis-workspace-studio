@@ -76,7 +76,7 @@ export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
             <WorkspacePreview
               workspace={workspace}
               variant="summary"
-              className="rounded-2xl ring-1 ring-line"
+              className="aspect-[4/3] w-full rounded-2xl ring-1 ring-line sm:aspect-[3/2]"
             />
 
             <div>

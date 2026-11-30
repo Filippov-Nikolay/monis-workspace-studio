@@ -10,12 +10,12 @@ interface CategoryTabsProps {
 
 export const tabId = (id: Category) => `tab-${id}`;
 
-/** Segmented tabs with arrow-key support (WAI-ARIA tabs pattern). */
+/** Segmented tabs with a sliding indicator and arrow-key support (WAI-ARIA tabs pattern). */
 export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsProps) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const index = Math.max(0, tabs.findIndex((t) => t.id === active));
 
   const onKeyDown = (e: KeyboardEvent) => {
-    const index = tabs.findIndex((t) => t.id === active);
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     let next = index;
     if (step) next = (index + step + tabs.length) % tabs.length;
@@ -32,8 +32,17 @@ export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsPr
       role="tablist"
       aria-label="Product categories"
       onKeyDown={onKeyDown}
-      className="grid grid-flow-col auto-cols-fr gap-1 rounded-full bg-tile p-1"
+      className="relative grid auto-cols-fr grid-flow-col rounded-full bg-tile p-1"
     >
+      {/* One pill that slides between tabs instead of each tab repainting. */}
+      <span
+        aria-hidden="true"
+        className="tab-indicator absolute inset-y-1 left-1 rounded-full bg-surface shadow-[0_1px_2px_rgba(40,30,20,0.08),0_4px_12px_-4px_rgba(40,30,20,0.18)]"
+        style={{
+          width: `calc((100% - 0.5rem) / ${tabs.length})`,
+          transform: `translateX(${index * 100}%)`,
+        }}
+      />
       {tabs.map((tab) => {
         const selected = tab.id === active;
         return (
@@ -49,10 +58,8 @@ export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsPr
             aria-controls={panelId}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(tab.id)}
-            className={`flex h-10 touch-manipulation items-center justify-center gap-1.5 rounded-full px-2 sm:px-3 text-sm font-semibold transition-colors ${
-              selected
-                ? "bg-surface text-ink shadow-[0_1px_3px_rgba(40,30,20,0.12)]"
-                : "text-ink-muted hover:text-ink"
+            className={`relative z-10 flex h-10 touch-manipulation items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-colors duration-300 sm:px-3 ${
+              selected ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >
             {tab.label}

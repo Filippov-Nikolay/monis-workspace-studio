@@ -10,66 +10,64 @@ interface ProductCardProps {
   onActivate: (id: string) => void;
 }
 
+/** Selection mark: shape + icon + (on wide screens) a word, so it reads without colour. */
+function Mark({ selected, mode }: { selected: boolean; mode: ProductCardProps["mode"] }) {
+  const label = mode === "toggle" ? (selected ? "Added" : "Add") : selected ? "Selected" : "Select";
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex shrink-0 items-center justify-center gap-1 rounded-full border text-xs font-semibold transition-colors duration-200 max-lg:absolute max-lg:right-2 max-lg:top-2 max-lg:size-6 lg:h-8 lg:min-w-[5.75rem] lg:px-3 ${
+        selected
+          ? "border-green bg-green text-white"
+          : "border-ink/15 bg-surface text-ink-muted group-hover:border-ink/35 group-hover:text-ink"
+      }`}
+    >
+      {selected ? (
+        <CheckIcon className="size-3.5 lg:size-3" />
+      ) : mode === "toggle" ? (
+        <PlusIcon className="size-3.5 lg:size-3" />
+      ) : null}
+      <span className="hidden lg:inline">{label}</span>
+    </span>
+  );
+}
+
 /** One card, one action: select this item, or add / remove it. */
 export function ProductCard({ product, selected, mode, onActivate }: ProductCardProps) {
-  const status =
-    mode === "toggle" ? (selected ? "Added" : "Add") : selected ? "Selected" : "Select";
-
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={() => onActivate(product.id)}
-      className={`group relative flex w-full touch-manipulation flex-col rounded-2xl border bg-surface p-1.5 text-left transition-[box-shadow,border-color,transform] duration-200 active:scale-[0.98] sm:p-2 ${
+      className={`group relative flex w-full touch-manipulation rounded-[20px] border p-1.5 text-left transition-[background-color,border-color,box-shadow] duration-200 max-lg:flex-col lg:items-center lg:gap-4 lg:p-2 lg:pr-4 ${
         selected
-          ? "border-green shadow-[0_0_0_1.5px_var(--color-green)]"
-          : "border-line hover:border-ink/25"
+          ? "border-green bg-green-soft/60 shadow-[inset_0_0_0_1px_var(--color-green)]"
+          : "border-line bg-surface hover:border-ink/25 hover:bg-white"
       }`}
     >
       <span
-        className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl transition-colors ${
-          selected ? "bg-green-soft" : "bg-tile"
+        className={`flex shrink-0 items-center justify-center rounded-[14px] transition-colors duration-200 max-lg:aspect-[3/2] max-lg:w-full lg:h-[84px] lg:w-[116px] ${
+          selected ? "bg-[#d5e3d8]" : "bg-tile"
         }`}
       >
         <img
           src={product.thumbnail}
           alt=""
           draggable={false}
-          className="h-[72%] w-[78%] object-contain drop-shadow-[0_6px_8px_rgba(60,40,20,0.08)]"
+          className="h-[70%] w-[74%] object-contain lg:h-[74%] lg:w-[80%]"
         />
-        {/* Selection mark: shape + icon, readable without colour. */}
-        <span
-          aria-hidden="true"
-          className={`absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full border transition-colors sm:right-2 sm:top-2 ${
-            selected
-              ? "border-green bg-green text-white"
-              : "border-ink/20 bg-surface/80 text-ink/50"
-          }`}
-        >
-          {selected ? (
-            <CheckIcon className="size-3.5" />
-          ) : mode === "toggle" ? (
-            <PlusIcon className="size-3.5" />
-          ) : null}
+      </span>
+
+      <span className="flex min-w-0 flex-1 flex-col px-1 pb-1 pt-2 lg:p-0">
+        <span className="text-[13px] font-semibold leading-tight text-ink lg:text-[15px]">
+          {product.name}
+        </span>
+        <span className="mt-1 hidden text-[13px] leading-snug text-ink-muted lg:block">
+          {product.detail}
         </span>
       </span>
 
-      <span className="flex flex-1 flex-col px-1 pb-1 pt-2 sm:px-1.5 sm:pt-2.5">
-        <span className="text-[13px] font-semibold leading-tight text-ink sm:text-sm">
-          {product.name}
-        </span>
-        <span className="mt-0.5 hidden text-xs leading-snug text-ink-muted sm:block">
-          {product.detail}
-        </span>
-        <span
-          className={`mt-2 hidden text-xs font-semibold sm:inline-flex sm:items-center sm:gap-1 ${
-            selected ? "text-green" : "text-ink-muted"
-          }`}
-        >
-          {selected && <CheckIcon className="size-3" />}
-          {status}
-        </span>
-      </span>
+      <Mark selected={selected} mode={mode} />
     </button>
   );
 }

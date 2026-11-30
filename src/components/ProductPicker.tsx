@@ -31,9 +31,10 @@ export function ProductPicker({
     category === "desk" ? onSelectDesk : category === "chair" ? onSelectChair : onToggleAccessory;
 
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-2 xl:grid-cols-3">
-      {items.map((item) => (
-        <li key={item.id} className="flex">
+    <ul className="grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-1 lg:gap-2.5">
+      {items.map((item, i) => (
+        // Cards ease in one after another when the category changes (the list is keyed by category).
+        <li key={item.id} className="card-in flex" style={{ animationDelay: `${i * 45}ms` }}>
           <ProductCard
             product={item}
             selected={isSelected(item.id)}

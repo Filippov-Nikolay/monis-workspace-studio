@@ -84,6 +84,52 @@ html:has(dialog[open]) {
     left 280ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* ---- Scene framing -------------------------------------------------------
+   The stage is a size container. The room ("world") is scaled so the framing
+   box fits (contain) and centred on it; the oversized room drawing fills the
+   rest (cover). Variables come from SCENE.framing in catalog.ts. */
+.scene-stage {
+  container: stage / size;
+}
+
+.scene-world {
+  --s: var(--s-wide);
+  --cx: var(--cx-wide);
+  --cy: var(--cy-wide);
+  width: calc(var(--s) * var(--world-w));
+  height: calc(var(--s) * var(--world-h));
+  left: calc(50% - var(--s) * var(--cx));
+  top: calc(50% - var(--s) * var(--cy));
+}
+
+@container stage (max-width: 720px) {
+  .scene-world {
+    --s: var(--s-compact);
+    --cx: var(--cx-compact);
+    --cy: var(--cy-compact);
+  }
+}
+
+/* ---- Panel motion -------------------------------------------------------- */
+.tab-indicator {
+  transition: transform 320ms cubic-bezier(0.3, 0.8, 0.25, 1);
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir, 1) * 14px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.card-in {
+  animation: panel-in 300ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
 .summary-dialog[open] {
   animation: dialog-in 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -99,8 +145,10 @@ html:has(dialog[open]) {
   /* Keep a near-zero duration so animationend still fires and exiting layers unmount. */
   .layer-in,
   .layer-out,
+  .card-in,
   .summary-dialog[open] {
     animation-duration: 1ms;
+    animation-delay: 0ms !important;
   }
   .layer-move {
     transition: none;
