@@ -19,8 +19,9 @@ export function loadSetup(): SavedSetup | null {
     if (!raw) return null;
     const data = JSON.parse(raw) as { config?: Partial<WorkspaceConfig>; category?: string };
     const c: Partial<WorkspaceConfig> = data.config ?? {};
-    const deskId = DESKS.find((d) => d.id === c.deskId)?.id ?? DESKS[0].id;
-    const chairId = CHAIRS.find((ch) => ch.id === c.chairId)?.id ?? CHAIRS[0].id;
+    // null is a valid choice ("No desk"); an unknown id falls back to the default.
+    const deskId = c.deskId === null ? null : (DESKS.find((d) => d.id === c.deskId)?.id ?? DESKS[0].id);
+    const chairId = c.chairId === null ? null : (CHAIRS.find((ch) => ch.id === c.chairId)?.id ?? CHAIRS[0].id);
     const ids = Array.isArray(c.accessoryIds) ? c.accessoryIds : [];
     const accessoryIds = ACCESSORIES.map((a) => a.id).filter((id) => ids.includes(id));
     const accessoryOptions: Record<string, string> = {};

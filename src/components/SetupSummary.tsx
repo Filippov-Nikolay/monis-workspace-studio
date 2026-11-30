@@ -46,7 +46,7 @@ export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
   }, [open]);
 
   const { desk, chair, accessories } = workspace;
-  const count = 2 + accessories.length;
+  const count = (desk ? 1 : 0) + (chair ? 1 : 0) + accessories.length;
 
   return (
     <dialog
@@ -81,8 +81,8 @@ export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
 
             <div>
               <ul className="divide-y divide-line">
-                <Row label="Desk" product={desk} />
-                <Row label="Chair" product={chair} />
+                {desk && <Row label="Desk" product={desk} />}
+                {chair && <Row label="Chair" product={chair} />}
                 {accessories.map(({ item, name }) => (
                   <Row key={item.id} label="Accessory" product={item} name={name} />
                 ))}

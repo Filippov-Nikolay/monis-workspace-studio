@@ -1,6 +1,7 @@
 import type { Category, Product } from "@/lib/catalog";
-import { availableOptions, type ResolvedWorkspace, type WorkspaceConfig } from "@/lib/workspace-config";
+import { previewChoices, type ResolvedWorkspace, type WorkspaceConfig } from "@/lib/workspace-config";
 import { OptionChips } from "./OptionChips";
+import { OptionSelect } from "./OptionSelect";
 import { ProductCard } from "./ProductCard";
 
 interface ProductPickerProps {
@@ -8,8 +9,8 @@ interface ProductPickerProps {
   items: readonly Product[];
   config: WorkspaceConfig;
   resolved: ResolvedWorkspace;
-  onSelectDesk: (id: string) => void;
-  onSelectChair: (id: string) => void;
+  onSelectDesk: (id: string | null) => void;
+  onSelectChair: (id: string | null) => void;
   onToggleAccessory: (id: string) => void;
   onAccessoryOption: (id: string, optionId: string) => void;
 }
@@ -44,9 +45,37 @@ export function ProductPicker({
     >
       {items.map((item, i) => {
         const selected = isSelected(item.id);
-        // Only options that fit the current setup (e.g. "Middle" needs three screens).
-        const entry = resolved.accessories.find((a) => a.item.id === item.id);
-        const options = item.category === "accessory" ? availableOptions(item, resolved.accessories) : [];
+        let extra = null;
+        let unavailable: string | null = null;
+
+        if (item.category === "accessory") {
+          // Judged on the setup you'd get by adding it (with anything it brings along).
+          const choices = previewChoices(config, item.id);
+          const fitting = choices.filter((c) => !c.reason);
+          const entry = resolved.accessories.find((a) => a.item.id === item.id);
+          if (fitting.length === 0 && choices.length > 0) {
+            // Nothing fits this desk / screen count: explain instead of offering a dead button.
+            const reasons = [...new Set(choices.map((c) => c.reason))];
+            unavailable = `Doesn't fit this setup: ${reasons.join("; ")}.`;
+          } else if (entry && choices.length > 1) {
+            extra = item.facets ? (
+              <OptionSelect
+                item={item}
+                choices={choices}
+                value={entry.option.id}
+                onChange={(optionId) => onAccessoryOption(item.id, optionId)}
+              />
+            ) : (
+              <OptionChips
+                item={item}
+                choices={choices}
+                value={entry.option.id}
+                onChange={(optionId) => onAccessoryOption(item.id, optionId)}
+              />
+            );
+          }
+        }
+
         return (
           // Cards ease in one after another when the category changes (keys differ per category).
           <li key={item.id} className="card-in flex" style={{ animationDelay: `${i * 45}ms` }}>
@@ -55,16 +84,10 @@ export function ProductPicker({
               selected={selected}
               mode={category === "accessory" ? "toggle" : "select"}
               layout={layout}
+              unavailable={unavailable}
               onActivate={onActivate}
             >
-              {item.category === "accessory" && entry && options.length > 1 && (
-                <OptionChips
-                  item={item}
-                  options={options}
-                  value={entry.option.id}
-                  onChange={(optionId) => onAccessoryOption(item.id, optionId)}
-                />
-              )}
+              {extra}
             </ProductCard>
           </li>
         );

@@ -40,6 +40,7 @@ export const LAYER_ORDER: readonly string[] = [
 const pointX = (layer: AccessoryLayer, x: number) => (layer.flip ? layer.width - x : x);
 
 function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<SurfaceSlot>) {
+  // (only called with a desk: without one, accessories are not resolved at all)
   const { place } = layer;
   let x = 0;
   let y = 0;
@@ -60,6 +61,7 @@ export function buildScene({ desk, chair, accessories }: ResolvedWorkspace) {
     layers.map((layer) => ({ accessoryId: item.id, layer })),
   );
   const placed = new Map<string, { layer: AccessoryLayer; x: number; y: number }>();
+  const present = new Set(accessories.map((a) => a.item.id));
 
   const toSceneLayer = (
     accessoryId: string,
@@ -70,7 +72,7 @@ export function buildScene({ desk, chair, accessories }: ResolvedWorkspace) {
     placed.set(id, { layer, ...pos });
     return {
       id,
-      src: layer.src,
+      src: layer.srcWhen && present.has(layer.srcWhen.accessory) ? layer.srcWhen.src : layer.src,
       width: layer.width,
       height: layer.height,
       ...pos,
@@ -90,7 +92,7 @@ export function buildScene({ desk, chair, accessories }: ResolvedWorkspace) {
           a.accessoryId !== accessoryId && a.layer.place.on === "surface" ? [a.layer.place.slot] : [],
         ),
       );
-      return toSceneLayer(accessoryId, layer, placeOnDesk(layer, desk, occupied));
+      return toSceneLayer(accessoryId, layer, placeOnDesk(layer, desk!, occupied));
     });
 
   // …then things clipped onto them (light bars on screens).
@@ -109,8 +111,8 @@ export function buildScene({ desk, chair, accessories }: ResolvedWorkspace) {
   });
 
   return {
-    desk: { id: `desk:${desk.id}`, ...desk.scene, z: LAYER_Z.desk } satisfies SceneLayer,
-    chair: { id: `chair:${chair.id}`, ...chair.scene, z: LAYER_Z.chair } satisfies SceneLayer,
+    desk: desk ? ({ id: `desk:${desk.id}`, ...desk.scene, z: LAYER_Z.desk } satisfies SceneLayer) : null,
+    chair: chair ? ({ id: `chair:${chair.id}`, ...chair.scene, z: LAYER_Z.chair } satisfies SceneLayer) : null,
     accessories: [...standing, ...mounted],
   };
 }

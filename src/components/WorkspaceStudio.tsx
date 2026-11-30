@@ -8,7 +8,7 @@ import { CategoryTabs, tabId } from "./CategoryTabs";
 import { ProductPicker } from "./ProductPicker";
 import { SetupSummary } from "./SetupSummary";
 import { WorkspacePreview } from "./WorkspacePreview";
-import { ArrowRightIcon } from "./icons";
+import { ArrowRightIcon, CheckIcon } from "./icons";
 
 const PANEL_ID = "product-panel";
 
@@ -25,6 +25,7 @@ export function WorkspaceStudio() {
     resolved,
     selectDesk,
     selectChair,
+    clearAccessories,
     toggleAccessory,
     setAccessoryOption,
     replaceConfig,
@@ -49,16 +50,16 @@ export function WorkspaceStudio() {
   );
 
   const onSelectDesk = useCallback(
-    (id: string) => {
+    (id: string | null) => {
       selectDesk(id);
-      setAnnouncement(`${getDesk(id).name} selected`);
+      setAnnouncement(id ? `${getDesk(id).name} selected` : "No desk");
     },
     [selectDesk],
   );
   const onSelectChair = useCallback(
-    (id: string) => {
+    (id: string | null) => {
       selectChair(id);
-      setAnnouncement(`${getChair(id).name} selected`);
+      setAnnouncement(id ? `${getChair(id).name} selected` : "No chair");
     },
     [selectChair],
   );
@@ -122,7 +123,22 @@ export function WorkspaceStudio() {
     label: c.label,
     count: c.id === "accessory" ? resolved.accessories.length : undefined,
   }));
-  const itemCount = 2 + resolved.accessories.length;
+  const itemCount = (resolved.desk ? 1 : 0) + (resolved.chair ? 1 : 0) + resolved.accessories.length;
+  const itemsLabel = itemCount === 1 ? "1 item" : `${itemCount} items`;
+
+  // "None" for each category: no desk, no chair, no accessories.
+  const none = {
+    desk: { label: "No desk", on: config.deskId === null, pick: () => onSelectDesk(null) },
+    chair: { label: "No chair", on: config.chairId === null, pick: () => onSelectChair(null) },
+    accessory: {
+      label: "None",
+      on: config.accessoryIds.length === 0,
+      pick: () => {
+        clearAccessories();
+        setAnnouncement("All accessories removed");
+      },
+    },
+  }[active.id];
 
   return (
     <>
@@ -136,12 +152,18 @@ export function WorkspaceStudio() {
           >
             <div className="pointer-events-none absolute inset-x-5 bottom-5 z-[70] hidden items-end justify-between gap-4 lg:flex">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-surface/80 px-4 py-2.5 text-sm text-ink-muted shadow-[0_8px_24px_-12px_rgba(40,30,20,0.35)] backdrop-blur-md">
-                <span className="font-semibold text-ink">{resolved.desk.name}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-semibold text-ink">{resolved.chair.name}</span>
+                {[resolved.desk?.name, resolved.chair?.name]
+                  .filter(Boolean)
+                  .map((name, i) => (
+                    <span key={name} className="flex items-center gap-2">
+                      {i > 0 && <span aria-hidden="true">·</span>}
+                      <span className="font-semibold text-ink">{name}</span>
+                    </span>
+                  ))}
+                {itemCount === 0 && <span>Empty room — pick something</span>}
                 {resolved.accessories.length > 0 && (
                   <>
-                    <span aria-hidden="true">·</span>
+                    {(resolved.desk || resolved.chair) && <span aria-hidden="true">·</span>}
                     <span>
                       {resolved.accessories.length} accessor
                       {resolved.accessories.length === 1 ? "y" : "ies"}
@@ -162,7 +184,7 @@ export function WorkspaceStudio() {
               Build your workspace
             </h2>
             <p className="flex shrink-0 items-baseline gap-3 text-xs text-ink-muted">
-              <span className="lg:hidden">{itemCount} items</span>
+              <span className="lg:hidden">{itemsLabel}</span>
               {!isDefault && (
                 <button
                   type="button"
@@ -187,9 +209,22 @@ export function WorkspaceStudio() {
             className="lg:-mx-3 lg:-mt-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overflow-x-hidden lg:px-3 lg:pb-3 lg:pt-1"
             style={{ "--dir": direction } as CSSProperties}
           >
-            <p key={`hint-${active.id}`} className="card-in mb-2 text-xs font-medium text-ink-muted lg:mb-3 lg:text-[13px]">
-              {CATEGORY_HINT[active.id]}
-            </p>
+            <div key={`hint-${active.id}`} className="card-in mb-2 flex items-center justify-between gap-3 lg:mb-3">
+              <p className="text-xs font-medium text-ink-muted lg:text-[13px]">{CATEGORY_HINT[active.id]}</p>
+              <button
+                type="button"
+                aria-pressed={none.on}
+                onClick={none.pick}
+                className={`inline-flex h-8 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors duration-200 ${
+                  none.on
+                    ? "border-green bg-green text-white"
+                    : "border-line bg-surface text-ink-muted hover:border-green hover:bg-green-soft hover:text-green"
+                }`}
+              >
+                {none.on && <CheckIcon className="size-3" />}
+                {none.label}
+              </button>
+            </div>
             <ProductPicker
               key={active.id}
               category={active.id}
@@ -217,18 +252,25 @@ export function WorkspaceStudio() {
                   </button>
                 )}
               </span>
-              <span className="font-semibold text-ink">{itemCount} items</span>
+              <span className="font-semibold text-ink">{itemsLabel}</span>
             </div>
             <button
               ref={rentButtonRef}
               type="button"
-              onClick={() => setSummaryOpen(true)}
+              onClick={() => itemCount > 0 && setSummaryOpen(true)}
+              aria-disabled={itemCount === 0 || undefined}
+              aria-describedby={itemCount === 0 ? "empty-setup-hint" : undefined}
               aria-haspopup="dialog"
-              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-[background-color,box-shadow] duration-200 hover:bg-green-strong hover:shadow-[0_18px_34px_-12px_rgba(31,77,58,0.95)] active:bg-green-strong lg:h-14"
+              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-[background-color,box-shadow] duration-200 hover:bg-green-strong hover:shadow-[0_18px_34px_-12px_rgba(31,77,58,0.95)] active:bg-green-strong aria-disabled:cursor-not-allowed aria-disabled:bg-ink/25 aria-disabled:shadow-none lg:h-14"
             >
               Rent your setup
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
+            {itemCount === 0 && (
+              <p id="empty-setup-hint" className="mt-2 text-center text-xs text-ink-muted">
+                Add at least one item to rent a setup.
+              </p>
+            )}
           </div>
         </section>
       </main>

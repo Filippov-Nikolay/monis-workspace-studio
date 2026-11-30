@@ -66,10 +66,8 @@ function Layer({ layer, exiting, onExited }: { layer: SceneLayer; exiting: boole
 }
 
 export function describeWorkspace({ desk, chair, accessories }: ResolvedWorkspace) {
-  const extras = accessories.map((a) => a.name);
-  return `Workspace with the ${desk.name} and the ${chair.name}${
-    extras.length ? `, plus ${extras.join(", ")}` : ""
-  }.`;
+  const items = [desk?.name, chair?.name, ...accessories.map((a) => a.name)].filter(Boolean);
+  return items.length ? `Workspace with ${items.join(", ")}.` : "An empty room, nothing selected yet.";
 }
 
 /**
@@ -89,9 +87,9 @@ export function WorkspacePreview({
 
   const scene = useMemo(() => buildScene(workspace), [workspace]);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a desk/chair layer only depends on which desk/chair
-  const desks = useMemo(() => [scene.desk], [workspace.desk]);
+  const desks = useMemo(() => (scene.desk ? [scene.desk] : []), [workspace.desk]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const chairs = useMemo(() => [scene.chair], [workspace.chair]);
+  const chairs = useMemo(() => (scene.chair ? [scene.chair] : []), [workspace.chair]);
   const deskPresence = usePresence(desks, { single: true });
   const chairPresence = usePresence(chairs, { single: true });
   const accessoryPresence = usePresence(scene.accessories);

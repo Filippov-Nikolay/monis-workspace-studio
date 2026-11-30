@@ -42,6 +42,13 @@ export type Category = "desk" | "chair" | "accessory";
 export type SurfaceSlot = "left" | "center" | "right" | "edgeRight";
 /** Named spots on the floor around a desk; each desk gives their x. */
 export type FloorSpot = "under" | "beside";
+/** Ways a monitor arm can be fixed to a desk. */
+export type MountType = "clamp" | "grommet";
+
+export const MOUNT_NEEDS: Record<MountType, string> = {
+  clamp: "a free back edge for a clamp",
+  grommet: "a cable hole for a grommet",
+};
 
 /** Placement of an asset in scene units (top-left corner + size). */
 export interface SceneBox {
@@ -63,6 +70,8 @@ interface BaseProduct {
 
 export interface Desk extends BaseProduct {
   category: "desk";
+  /** How a monitor arm can be fixed to this desk (an apron or drawer can block a clamp). */
+  mounts: readonly MountType[];
   scene: SceneBox & {
     /** Where accessories stand on the tabletop (scene units). */
     surface: { y: number; slots: Record<SurfaceSlot, number> };
@@ -106,6 +115,12 @@ export interface AccessoryLayer {
   z: number;
   /** Mirror horizontally (right-hand screen of a pair). */
   flip?: boolean;
+  /** Use another drawing while an accessory is in the setup (a screen loses its stand on an arm). */
+  srcWhen?: { accessory: string; src: string };
+  /** Show only when the setup has exactly this many screens (arm drawings per screen count). */
+  screens?: number;
+  /** Screens this piece carries (a dual arm holds 2) — checked against the option's `maxPerArm`. */
+  holds?: number;
   /** Where things can be clipped on (top centre of a screen), inside the asset. */
   mount?: { x: number; y: number };
 }
@@ -118,7 +133,20 @@ export interface AccessoryOption {
   fullName: string;
   /** Add "× n" to the name when the option ends up showing several pieces. */
   countable?: boolean;
+  /** Screens this option puts on the desk (monitors). */
+  screens?: number;
+  /** Compatibility: what the desk must offer and how many screens one piece may carry. */
+  fits?: { mount?: MountType; maxPerArm?: number };
+  /** Position on each facet of the accessory, e.g. { mount: "clamp", arms: "each" }. */
+  facets?: Readonly<Record<string, string>>;
   layers: readonly AccessoryLayer[];
+}
+
+/** An independent choice within an accessory (an arm's mount and its layout). */
+export interface Facet {
+  id: string;
+  label: string;
+  values: readonly { id: string; label: string; hint: string }[];
 }
 
 export interface Accessory extends BaseProduct {
@@ -129,6 +157,11 @@ export interface Accessory extends BaseProduct {
   options: readonly [AccessoryOption, ...AccessoryOption[]];
   /** Another accessory this one attaches to; it is added / removed together. */
   requires?: string;
+  /**
+   * When set, options are the combinations of these facets and the UI shows one
+   * choice row per facet instead of a single row of options.
+   */
+  facets?: readonly Facet[];
 }
 
 export type Product = Desk | Chair | Accessory;
@@ -140,6 +173,7 @@ export const DESKS: readonly Desk[] = [
     name: "Linden Oak Desk",
     detail: "Light oak, slim tapered legs",
     thumbnail: "/scene/desks/oak-desk.svg",
+    mounts: ["clamp"],
     scene: {
       src: "/scene/desks/oak-desk.svg",
       x: 250,
@@ -156,6 +190,7 @@ export const DESKS: readonly Desk[] = [
     name: "Graphite Lift Desk",
     detail: "Height-adjustable, steel frame",
     thumbnail: "/scene/desks/graphite-lift-desk.svg",
+    mounts: ["clamp", "grommet"],
     scene: {
       src: "/scene/desks/graphite-lift-desk.svg",
       x: 230,
@@ -172,6 +207,8 @@ export const DESKS: readonly Desk[] = [
     name: "Teak Drawer Desk",
     detail: "Solid teak with a drawer",
     thumbnail: "/scene/desks/teak-drawer-desk.svg",
+    // A deep apron and drawer run all round the top: no room for a clamp, no cable hole.
+    mounts: [],
     scene: {
       src: "/scene/desks/teak-drawer-desk.svg",
       x: 270,
@@ -211,37 +248,69 @@ export const CHAIRS: readonly Chair[] = [
   },
 ];
 
-/* Shared drawings, reused by several options. */
-const MONITOR_27 = {
-  src: "/scene/accessories/monitor.svg",
-  width: 330,
-  height: 256,
-  anchor: { x: 165, y: 239 },
-  mount: { x: 165, y: 20 },
-};
-const MONITOR_24 = {
-  src: "/scene/accessories/monitor-24.svg",
-  width: 276,
-  height: 236,
-  anchor: { x: 138, y: 219 },
-  mount: { x: 138, y: 20 },
-};
-// Side screens are turned towards the user: a little narrower, case edge on the outer side.
+/* Shared drawings, reused by several options. Every screen has a stand-less twin for arms. */
+const ARM = "monitor-arm";
+const screen = (file: string, width: number, height: number, x: number, y: number) => ({
+  src: `/scene/accessories/${file}.svg`,
+  srcWhen: { accessory: ARM, src: `/scene/accessories/${file}-arm.svg` },
+  width,
+  height,
+  anchor: { x, y },
+  mount: { x, y: 20 },
+});
+const MONITOR_27 = screen("monitor", 330, 259, 165, 239);
+const MONITOR_24 = screen("monitor-24", 276, 239, 138, 219);
+// Side screens are turned towards the user: a little narrower, thin case edge on the outer side.
 // Each shows its own part of a shared panorama, so they are separate drawings, not mirrors.
-const MONITOR_24_LEFT = {
-  src: "/scene/accessories/monitor-24-left.svg",
-  width: 267,
-  height: 236,
-  anchor: { x: 137, y: 219 },
-  mount: { x: 137, y: 20 },
-};
-const MONITOR_24_RIGHT = {
-  src: "/scene/accessories/monitor-24-right.svg",
-  width: 267,
-  height: 236,
-  anchor: { x: 130, y: 219 },
-  mount: { x: 130, y: 20 },
-};
+const MONITOR_24_LEFT = screen("monitor-24-left", 263, 239, 133, 219);
+const MONITOR_24_RIGHT = screen("monitor-24-right", 263, 239, 130, 219);
+const PC_TOWER = { id: "tower", src: "/scene/accessories/pc-tower.svg", width: 170, height: 236, anchor: { x: 90, y: 212 } };
+
+/*
+ * Monitor arms: options are every mount × layout combination.
+ * Screens sit at dx 0 (one), ±104 (two) or 0 / ±212 (three) from the desk centre.
+ * Each layout says, per screen count, which arms stand where and how many screens each holds.
+ */
+const ARM_MOUNTS = [
+  { id: "clamp", label: "Clamp", drawing: "clamp", name: "desk clamp", hint: "Clamps to the back edge", fits: { mount: "clamp", maxPerArm: 2 } },
+  { id: "grommet", label: "Grommet", drawing: "grommet", name: "grommet pole", hint: "Through a cable hole, heavy duty", fits: { mount: "grommet", maxPerArm: 3 } },
+  { id: "stand", label: "Stand", drawing: "freestanding", name: "weighted base", hint: "Free-standing, any desk", fits: { maxPerArm: 2 } },
+] as const;
+
+type ArmPlan = Partial<Record<1 | 2 | 3, readonly (readonly [holds: number, dx: number])[]>>;
+const ARM_LAYOUTS: readonly { id: string; label: string; hint: string; name: string; plan: ArmPlan }[] = [
+  { id: "all", label: "All", hint: "One arm for every screen", name: "", plan: { 1: [[1, 0]], 2: [[2, 0]], 3: [[3, 0]] } },
+  { id: "each", label: "Each", hint: "A separate arm per screen", name: "one per screen", plan: { 2: [[1, -104], [1, 104]], 3: [[1, -212], [1, 0], [1, 212]] } },
+  { id: "pair-left", label: "2 + 1", hint: "Dual arm on the left, single on the right", name: "dual left + single right", plan: { 3: [[2, -106], [1, 212]] } },
+  { id: "pair-right", label: "1 + 2", hint: "Single on the left, dual arm on the right", name: "single left + dual right", plan: { 3: [[1, -212], [2, 106]] } },
+];
+
+const armOptions = (): AccessoryOption[] =>
+  ARM_MOUNTS.flatMap((mount) =>
+    ARM_LAYOUTS.map((layout) => ({
+      id: `${mount.id}-${layout.id}`,
+      label: `${mount.label} · ${layout.label}`,
+      fullName: `Monitor Arm, ${mount.name}${layout.name ? `, ${layout.name}` : ""}`,
+      countable: layout.id === "each",
+      fits: mount.fits,
+      facets: { mount: mount.id, arms: layout.id },
+      layers: (Object.entries(layout.plan) as [string, readonly (readonly [number, number])[]][]).flatMap(([screens, arms]) =>
+        arms.map(([holds, dx]) => ({
+          // Keyed by position: switching layout or mount morphs the arm in place.
+          id: `arm_${dx}`,
+          src: `/scene/accessories/arm-${mount.drawing}-${holds}.svg`,
+          width: 500,
+          height: 240,
+          anchor: { x: 250, y: 220 },
+          place: { on: "surface" as const, slot: "center" as const, dx },
+          z: 0,
+          screens: Number(screens),
+          holds,
+        })),
+      ),
+    })),
+  );
+
 /** A light bar clipped on one of the monitor layers ("main", "left", "center", "right"). */
 const lightBarOn = (screen: string): AccessoryLayer => ({
   id: `bar-${screen}`,
@@ -252,7 +321,6 @@ const lightBarOn = (screen: string): AccessoryLayer => ({
   place: { on: "mount", target: { accessory: "monitors", layer: screen } },
   z: 3,
 });
-const PC_TOWER = { id: "tower", src: "/scene/accessories/pc-tower.svg", width: 170, height: 236, anchor: { x: 90, y: 212 } };
 
 export const ACCESSORIES: readonly Accessory[] = [
   {
@@ -267,12 +335,14 @@ export const ACCESSORIES: readonly Accessory[] = [
         id: "single",
         label: "1",
         fullName: "27-inch 4K Monitor",
+        screens: 1,
         layers: [{ id: "main", ...MONITOR_27, place: { on: "surface", slot: "center" }, z: 1 }],
       },
       {
         id: "dual",
         label: "2",
         fullName: "2 × 24-inch 4K Monitors",
+        screens: 2,
         layers: [
           { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -104 }, z: 1 },
           { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 104 }, z: 1 },
@@ -282,6 +352,7 @@ export const ACCESSORIES: readonly Accessory[] = [
         id: "triple",
         label: "3",
         fullName: "3 × 24-inch 4K Monitors",
+        screens: 3,
         layers: [
           { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -212 }, z: 1 },
           { id: "center", ...MONITOR_24, place: { on: "surface", slot: "center" }, z: 2 },
@@ -310,6 +381,19 @@ export const ACCESSORIES: readonly Accessory[] = [
       { id: "center", label: "Middle", fullName: "Monitor Light Bar, middle screen", layers: [lightBarOn("center")] },
       { id: "right", label: "Right", fullName: "Monitor Light Bar, right screen", layers: [lightBarOn("right")] },
     ],
+  },
+  {
+    id: ARM,
+    category: "accessory",
+    name: "Monitor Arm",
+    detail: "Lifts screens off the desk",
+    thumbnail: "/scene/accessories/arm-clamp-1.svg",
+    requires: "monitors",
+    facets: [
+      { id: "mount", label: "Mount", values: ARM_MOUNTS.map(({ id, label, hint }) => ({ id, label, hint })) },
+      { id: "arms", label: "Arms", values: ARM_LAYOUTS.map(({ id, label, hint }) => ({ id, label, hint })) },
+    ],
+    options: armOptions() as [AccessoryOption, ...AccessoryOption[]],
   },
   {
     id: "pc-tower",
@@ -414,6 +498,8 @@ export const ALL_SCENE_ASSETS: readonly string[] = [
     SCENE.room,
     ...DESKS.map((d) => d.scene.src),
     ...CHAIRS.map((c) => c.scene.src),
-    ...ACCESSORIES.flatMap((a) => a.options.flatMap((o) => o.layers.map((l) => l.src))),
+    ...ACCESSORIES.flatMap((a) =>
+      a.options.flatMap((o) => o.layers.flatMap((l) => (l.srcWhen ? [l.src, l.srcWhen.src] : [l.src]))),
+    ),
   ]),
 ];

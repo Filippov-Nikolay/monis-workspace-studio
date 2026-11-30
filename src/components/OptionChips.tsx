@@ -1,47 +1,60 @@
-import type { Accessory, AccessoryOption } from "@/lib/catalog";
+import type { Accessory } from "@/lib/catalog";
+import type { OptionChoice } from "@/lib/workspace-config";
 
 interface OptionChipsProps {
   item: Accessory;
-  /** Options that fit the current setup. */
-  options: readonly AccessoryOption[];
+  choices: readonly OptionChoice[];
   value: string;
   onChange: (optionId: string) => void;
 }
 
 /**
- * Segmented choice under an added accessory (screens, placement…): spans the
- * card's width in equal parts, so labels never wrap or spill out of the card.
+ * Segmented choice under an added accessory (screens, mount, placement…).
+ * Spans the card in equal parts so labels never wrap. Options that don't fit
+ * the setup stay visible but disabled, with the reason spelled out underneath.
  */
-export function OptionChips({ item, options, value, onChange }: OptionChipsProps) {
+export function OptionChips({ item, choices, value, onChange }: OptionChipsProps) {
+  const blocked = choices.filter((c) => c.reason);
+  const noteId = `${item.id}-fit-note`;
   return (
-    <div className="card-in mx-2 flex items-center gap-3 border-t border-green/15 px-1 pb-2.5 pt-2.5 lg:mx-3 lg:px-0 lg:pb-3">
-      <span className="w-[4.5rem] shrink-0 text-xs font-medium text-ink-muted">{item.optionsLabel}</span>
-      <div
-        role="group"
-        aria-label={`${item.optionsLabel} for ${item.name}`}
-        className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-green/15"
-      >
-        {options.map((option) => {
-          const active = option.id === value;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              aria-pressed={active}
-              // Digits alone ("2") are unclear to screen readers; name them in full.
-              aria-label={/^\d+$/.test(option.label) ? option.fullName : undefined}
-              onClick={() => onChange(option.id)}
-              className={`h-8 touch-manipulation truncate whitespace-nowrap rounded-full px-2 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200 ${
-                active
-                  ? "bg-green text-white shadow-[0_4px_10px_-4px_rgba(31,77,58,0.7)]"
-                  : "text-ink-muted hover:bg-green-soft hover:text-green"
-              }`}
-            >
-              {option.label}
-            </button>
-          );
-        })}
+    <div className="card-in mx-2 border-t border-green/15 px-1 pb-2.5 pt-2.5 lg:mx-3 lg:px-0 lg:pb-3">
+      <div className="flex items-center gap-3">
+        <span className="w-[4.5rem] shrink-0 text-xs font-medium text-ink-muted">{item.optionsLabel}</span>
+        <div
+          role="group"
+          aria-label={`${item.optionsLabel} for ${item.name}`}
+          aria-describedby={blocked.length ? noteId : undefined}
+          className="grid min-w-0 flex-1 auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-green/15"
+        >
+          {choices.map(({ option, reason }) => {
+            const active = option.id === value;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={active}
+                disabled={Boolean(reason)}
+                title={reason ?? undefined}
+                // Digits alone ("2") are unclear to screen readers; name them in full.
+                aria-label={/^\d+$/.test(option.label) ? option.fullName : undefined}
+                onClick={() => onChange(option.id)}
+                className={`h-8 touch-manipulation truncate whitespace-nowrap rounded-full px-2 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200 disabled:cursor-not-allowed disabled:text-ink/30 disabled:line-through disabled:decoration-ink/25 ${
+                  active
+                    ? "bg-green text-white shadow-[0_4px_10px_-4px_rgba(31,77,58,0.7)]"
+                    : "text-ink-muted enabled:hover:bg-green-soft enabled:hover:text-green"
+                }`}
+              >
+                {option.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
+      {blocked.length > 0 && (
+        <p id={noteId} className="mt-2 text-xs leading-snug text-ink-muted lg:pl-[5.25rem]">
+          {blocked.map(({ option, reason }) => `${option.label}: ${reason}`).join(" · ")}
+        </p>
+      )}
     </div>
   );
 }

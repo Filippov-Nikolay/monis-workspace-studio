@@ -11,25 +11,47 @@ interface ProductCardProps {
   /** Phone layout: `tile` for a short list (3 across), `row` for longer ones. Desktop is always a row. */
   layout?: "tile" | "row";
   onActivate: (id: string) => void;
+  /** Why this item can't go into the current setup (desk / screens), if it can't. */
+  unavailable?: string | null;
   /** Extra controls under the card (option picker). */
   children?: ReactNode;
 }
 
 /** Selection mark: shape + icon + (on wide screens) a word, so it reads without colour. */
-function Mark({ selected, mode, layout }: { selected: boolean; mode: ProductCardProps["mode"]; layout: "tile" | "row" }) {
-  const label = mode === "toggle" ? (selected ? "Added" : "Add") : selected ? "Selected" : "Select";
+function Mark({
+  selected,
+  mode,
+  layout,
+  blocked,
+}: {
+  selected: boolean;
+  mode: ProductCardProps["mode"];
+  layout: "tile" | "row";
+  blocked: boolean;
+}) {
+  const label = blocked
+    ? "Doesn't fit"
+    : mode === "toggle"
+      ? selected
+        ? "Added"
+        : "Add"
+      : selected
+        ? "Selected"
+        : "Select";
   return (
     <span
       aria-hidden="true"
       className={`flex shrink-0 items-center justify-center gap-1 rounded-full border text-xs font-semibold transition-[background-color,border-color,color] duration-200 lg:h-8 lg:min-w-[5.75rem] lg:px-3 ${
         layout === "tile" ? "max-lg:absolute max-lg:right-2 max-lg:top-2 max-lg:size-6" : "max-lg:size-7"
       } ${
-        selected
-          ? "border-green bg-green text-white"
-          : "border-ink/15 bg-surface text-ink-muted group-hover:border-green group-hover:bg-green-soft group-hover:text-green"
+        blocked
+          ? "border-dashed border-ink/20 bg-transparent text-ink/40"
+          : selected
+            ? "border-green bg-green text-white"
+            : "border-ink/15 bg-surface text-ink-muted group-hover:border-green group-hover:bg-green-soft group-hover:text-green"
       }`}
     >
-      {selected ? (
+      {blocked ? null : selected ? (
         <CheckIcon className="size-3.5 lg:size-3" />
       ) : mode === "toggle" ? (
         <PlusIcon className="size-3.5 transition-transform duration-200 group-hover:rotate-90 lg:size-3" />
@@ -46,14 +68,18 @@ export function ProductCard({
   mode,
   layout = "tile",
   onActivate,
+  unavailable = null,
   children,
 }: ProductCardProps) {
   const tile = layout === "tile";
+  // Not addable right now; an item already chosen can still be removed.
+  const blocked = Boolean(unavailable) && !selected;
+  const noteId = `${product.id}-unavailable`;
   return (
     // The outer box never moves and owns the hover; only the inner card lifts.
     // Lifting the hovered element itself made it slip out from under a cursor
     // resting on its edge, so hover flickered on and off endlessly.
-    <div className="group relative w-full">
+    <div className={`relative w-full ${blocked ? "" : "group"}`}>
     <div
       className={`rounded-[20px] border transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out group-hover:-translate-y-0.5 ${
         selected
@@ -64,7 +90,9 @@ export function ProductCard({
       <button
         type="button"
         aria-pressed={selected}
-        onClick={() => onActivate(product.id)}
+        aria-disabled={blocked || undefined}
+        aria-describedby={unavailable ? noteId : undefined}
+        onClick={() => !blocked && onActivate(product.id)}
         className={`flex w-full touch-manipulation rounded-[20px] p-1.5 text-left transition-transform duration-150 active:scale-[0.985] lg:items-center lg:gap-4 lg:p-2 lg:pr-4 ${
           tile ? "max-lg:flex-col" : "max-lg:items-center max-lg:gap-3 max-lg:pr-3"
         }`}
@@ -72,7 +100,7 @@ export function ProductCard({
         <span
           className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 lg:h-[84px] lg:w-[116px] ${
             tile ? "max-lg:aspect-[3/2] max-lg:w-full" : "max-lg:h-14 max-lg:w-[76px]"
-          } ${selected ? "bg-[#d5e3d8]" : "bg-tile group-hover:bg-[#e9e0d2]"}`}
+          } ${selected ? "bg-[#d5e3d8]" : "bg-tile group-hover:bg-[#e9e0d2]"} ${blocked ? "opacity-50 grayscale" : ""}`}
         >
           <img
             src={product.thumbnail}
@@ -93,8 +121,17 @@ export function ProductCard({
           </span>
         </span>
 
-        <Mark selected={selected} mode={mode} layout={layout} />
+        <Mark selected={selected} mode={mode} layout={layout} blocked={blocked} />
       </button>
+      {unavailable && (
+        <p
+          id={noteId}
+          className="mx-2 border-t border-ink/10 px-1 pb-2.5 pt-2 text-xs leading-snug text-ink-muted lg:mx-3 lg:px-0"
+        >
+          {selected ? "Not in your setup right now. " : ""}
+          {unavailable}
+        </p>
+      )}
       {children}
     </div>
     </div>
