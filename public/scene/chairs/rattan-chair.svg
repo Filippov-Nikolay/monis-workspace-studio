@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 446" width="236" height="446">
+  <defs>
+    <pattern id="cane" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#E2CBA2"/>
+      <path d="M0 6 H12 M6 0 V12" stroke="#C9A877" stroke-width="1.6"/>
+      <path d="M0 0 L12 12 M12 0 L0 12" stroke="#D3B588" stroke-width="1"/>
+      <circle cx="6" cy="6" r="2.2" fill="#F1E2C6"/>
+    </pattern>
+    <linearGradient id="caneShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#5E3A1F" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9A6438"/>
+      <stop offset="1" stop-color="#76461F"/>
+    </linearGradient>
+  </defs>
+  <!-- floor shadow -->
+  <ellipse cx="122" cy="436" rx="108" ry="8" fill="#3B2412" opacity="0.15"/>
+  <!-- far legs -->
+  <rect x="58" y="262" width="12" height="150" fill="#6B3F1D"/>
+  <rect x="166" y="262" width="12" height="150" fill="#6B3F1D"/>
+  <!-- seat rail -->
+  <rect x="14" y="256" width="208" height="20" rx="4" fill="#85532B"/>
+  <!-- arched back frame with cane panel -->
+  <path d="M20 262 L20 96 C20 38 66 6 118 6 C170 6 216 38 216 96 L216 262 Z" fill="url(#frame)"/>
+  <path d="M36 248 L36 100 C36 54 74 24 118 24 C162 24 200 54 200 100 L200 248 Z" fill="url(#cane)"/>
+  <path d="M36 248 L36 100 C36 54 74 24 118 24 C162 24 200 54 200 100 L200 248 Z" fill="url(#caneShade)"/>
+  <!-- cross rail -->
+  <rect x="34" y="176" width="168" height="8" rx="3" fill="#85532B"/>
+  <!-- near legs -->
+  <rect x="20" y="262" width="18" height="170" fill="url(#frame)"/>
+  <rect x="198" y="262" width="18" height="170" fill="url(#frame)"/>
+  <!-- stretcher -->
+  <rect x="38" y="378" width="160" height="7" rx="3" fill="#7A4A24"/>
+</svg>

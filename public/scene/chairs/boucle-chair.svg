@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 442" width="260" height="442">
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F7F2E9"/>
+      <stop offset="0.55" stop-color="#EDE4D5"/>
+      <stop offset="1" stop-color="#DCCFBB"/>
+    </linearGradient>
+    <linearGradient id="shellShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.55" stop-color="#7A6249" stop-opacity="0"/>
+      <stop offset="1" stop-color="#7A6249" stop-opacity="0.16"/>
+    </linearGradient>
+    <pattern id="boucle" width="9" height="9" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.6" fill="#BFAE95" opacity="0.35"/>
+      <circle cx="7" cy="6.5" r="1.3" fill="#FFFFFF" opacity="0.5"/>
+    </pattern>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D6AE7B"/>
+      <stop offset="1" stop-color="#B28456"/>
+    </linearGradient>
+  </defs>
+  <!-- floor shadow -->
+  <ellipse cx="136" cy="432" rx="118" ry="9" fill="#3B2A1A" opacity="0.16"/>
+  <!-- far legs (towards the desk) -->
+  <polygon points="74,286 86,286 90,410 82,410" fill="#A47A4C"/>
+  <polygon points="176,286 188,286 182,410 174,410" fill="#A47A4C"/>
+  <!-- seat base visible below the back -->
+  <rect x="18" y="270" width="224" height="26" rx="13" fill="#DCCFBB"/>
+  <!-- rounded tub back, wrapping into arms -->
+  <path d="M10 120 C10 46 64 8 130 8 C196 8 250 46 250 120 L250 262 C250 280 236 292 218 292 L42 292 C24 292 10 280 10 262 Z" fill="url(#shell)"/>
+  <path d="M10 120 C10 46 64 8 130 8 C196 8 250 46 250 120 L250 262 C250 280 236 292 218 292 L42 292 C24 292 10 280 10 262 Z" fill="url(#boucle)"/>
+  <path d="M10 120 C10 46 64 8 130 8 C196 8 250 46 250 120 L250 262 C250 280 236 292 218 292 L42 292 C24 292 10 280 10 262 Z" fill="url(#shellShade)"/>
+  <!-- soft seam -->
+  <path d="M40 120 C40 66 80 36 130 36 C180 36 220 66 220 120" fill="none" stroke="#CBBBA2" stroke-width="2" opacity="0.6"/>
+  <!-- near legs (towards the camera), oak, splayed -->
+  <polygon points="36,288 54,288 40,428 30,428" fill="url(#leg)"/>
+  <polygon points="206,288 224,288 230,428 220,428" fill="url(#leg)"/>
+</svg>

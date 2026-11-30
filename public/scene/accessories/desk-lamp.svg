@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 214" width="176" height="214">
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE7B3" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFE7B3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F3ECE0"/>
+      <stop offset="1" stop-color="#D9CDB9"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D4B07A"/>
+      <stop offset="1" stop-color="#A9844F"/>
+    </linearGradient>
+  </defs>
+  <!-- warm light pool on the desk -->
+  <ellipse cx="128" cy="204" rx="48" ry="9" fill="url(#glow)"/>
+  <!-- contact shadow -->
+  <ellipse cx="50" cy="207" rx="36" ry="4" fill="#000" opacity="0.16"/>
+  <!-- base -->
+  <path d="M20 206 C20 196 32 192 50 192 C68 192 80 196 80 206 Z" fill="url(#brass)"/>
+  <rect x="18" y="204" width="64" height="4" rx="2" fill="#8F6E40"/>
+  <!-- arms -->
+  <path d="M50 194 L36 98" stroke="url(#brass)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M36 98 L112 50" stroke="url(#brass)" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="36" cy="98" r="7" fill="#B8925A"/>
+  <circle cx="36" cy="98" r="3" fill="#8F6E40"/>
+  <!-- shade tilted towards the desk -->
+  <g transform="translate(126 66) rotate(34)">
+    <path d="M-36 20 C-34 -22 -20 -32 0 -32 C20 -32 34 -22 36 20 Z" fill="url(#shade)"/>
+    <ellipse cx="0" cy="20" rx="36" ry="7" fill="#FFF3D6"/>
+    <ellipse cx="0" cy="20" rx="20" ry="4" fill="#FFE2A3"/>
+    <rect x="-6" y="-38" width="12" height="8" rx="3" fill="#B8925A"/>
+  </g>
+</svg>

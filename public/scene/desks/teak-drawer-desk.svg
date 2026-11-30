@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 300" width="580" height="300">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C9915C"/>
+      <stop offset="1" stop-color="#B57D4B"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#AE7444"/>
+      <stop offset="1" stop-color="#965F35"/>
+    </linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A86F40"/>
+      <stop offset="1" stop-color="#8B5630"/>
+    </linearGradient>
+  </defs>
+  <!-- floor shadow -->
+  <ellipse cx="294" cy="290" rx="276" ry="8" fill="#3B2412" opacity="0.12"/>
+  <!-- back legs -->
+  <rect x="58" y="60" width="16" height="216" fill="#7F4F2C"/>
+  <rect x="506" y="60" width="16" height="216" fill="#7F4F2C"/>
+  <!-- tabletop -->
+  <polygon points="12,0 568,0 580,12 0,12" fill="url(#top)"/>
+  <rect x="0" y="12" width="580" height="14" fill="url(#wood)"/>
+  <rect x="0" y="24" width="580" height="2" fill="#5E3A1F" opacity="0.35"/>
+  <!-- apron with drawer -->
+  <rect x="22" y="26" width="536" height="44" fill="#A26B3D"/>
+  <rect x="22" y="26" width="536" height="5" fill="#000" opacity="0.12"/>
+  <rect x="190" y="32" width="200" height="32" rx="2" fill="#B07848"/>
+  <rect x="190" y="32" width="200" height="32" rx="2" fill="none" stroke="#7F4F2C" stroke-width="1.5"/>
+  <rect x="270" y="45" width="40" height="6" rx="3" fill="#D6B47A"/>
+  <rect x="270" y="49" width="40" height="2" rx="1" fill="#9C7A45"/>
+  <!-- rattan inlay panels either side of the drawer -->
+  <g fill="none" stroke="#D8B98A" stroke-width="1" opacity="0.7">
+    <rect x="44" y="34" width="132" height="28"/>
+    <rect x="404" y="34" width="132" height="28"/>
+  </g>
+  <!-- front legs, straight and square -->
+  <rect x="22" y="26" width="24" height="262" fill="url(#leg)"/>
+  <rect x="534" y="26" width="24" height="262" fill="url(#leg)"/>
+</svg>

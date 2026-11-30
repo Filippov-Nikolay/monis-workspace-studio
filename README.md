@@ -1,0 +1,86 @@
+# Monis Workspace Studio
+
+An interactive workspace builder for [monis.rent](https://monis.rent), which rents office equipment in Bali. Pick a desk, a chair and accessories, see them together in one room, then review the exact setup before renting.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint
+```
+
+Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4 and React 19. No environment variables. It deploys to Vercel as a standard Next.js project, with no extra configuration.
+
+## How it works
+
+### The scene
+
+The room is a layered 2D illustration. Every asset is a hand-drawn SVG in `public/scene/` and uses **the room's own coordinate system** (1200 × 800 units, where 1 asset unit = 1 scene unit). This keeps one camera, one scale and one light source (the window on the left) across every item. Furniture is seen from behind the chair, so the chair naturally overlaps the front edge of the desk.
+
+- **Desks** store their box in the scene plus a `surface` anchor: the tabletop height and the x position of three slots (`left`, `center`, `right`). The three desks have different heights and widths.
+- **Accessories** store which slot they use and the point in their own drawing that touches the table (`anchor`). `placeAccessory()` maps that point onto the current desk's slot. When you change desks, the monitor, lamp and plant glide to the new tabletop.
+- **Chairs** are drawn so their feet sit on the same floor line, which keeps the floor consistent when you swap chairs.
+- Layer order lives in the data (`LAYER_Z` plus a per-accessory `z`).
+- A card thumbnail is the same SVG file that appears in the room, so the preview always matches the card.
+
+SVG was chosen over photos or 3D because I could actually produce a complete, consistent set of assets. Every item shares a perspective and palette, the files are tiny, and they stay sharp at any size.
+
+### State
+
+`useWorkspaceConfig` (`src/lib/workspace-config.ts`) holds the only configuration: `{ deskId, chairId, accessoryIds }`. A reducer guarantees there is always exactly one desk and one chair, and that accessories toggle independently. `resolveConfig()` turns those ids into catalog items. The scene, the cards and the summary all read from this one object. The summary is a modal over the builder, not a separate route, so going back never loses your selection.
+
+### Components
+
+| Component | Responsibility |
+| --- | --- |
+| `WorkspaceStudio` | Owns the config, the active tab and whether the summary is open. Wires everything together. |
+| `WorkspacePreview` | Renders a config as the room. Used by both the builder (`variant="stage"`) and the summary (`variant="summary"`). |
+| `CategoryTabs` | Desk / Chair / Accessories tabs (WAI-ARIA tabs, arrow keys). |
+| `ProductPicker` | Cards for the active category, generated from the catalog. |
+| `ProductCard` | One button, one action: select an item, or add / remove it (`aria-pressed`). |
+| `SetupSummary` | Native `<dialog>` showing the same preview plus the exact item names, with an "Edit setup" action. |
+
+### Adding a product
+
+Add one entry to `DESKS`, `CHAIRS` or `ACCESSORIES` in `src/lib/catalog.ts` and drop its SVG into `public/scene/`. You don't need to change any markup or add conditionals.
+
+- A new desk needs its box and `surface` anchor.
+- A second plant needs a `slot` and an `anchor`. If two accessories should share a slot, add a slot (or an x offset) to the data.
+
+### Motion and accessibility
+
+- Only the swapped item animates, with a fade and a small lift of about 280 ms. Layers are keyed by product id, and for the desk and chair `usePresence` keeps only the most recently replaced item, so rapid clicks always show the latest choice and never queue old animations.
+- `prefers-reduced-motion` turns off transitions. Exit animations still end immediately, so layers are cleaned up.
+- A selected card shows a green frame, a check badge and the label "Selected" / "Added", so selection doesn't rely on colour alone. Buttons carry `aria-pressed`, focus rings are visible, and a polite live region announces each change.
+- On phones the scene is sticky and the cards fit in a single row, so every tap is visible above without scrolling.
+
+## Verified
+
+I drove the main path with Playwright in Edge at 1440×900, 375×667, 360×640 and in reduced-motion mode:
+
+1. Select the second desk.
+2. Select the second chair.
+3. Add all three accessories.
+4. Change the desk.
+5. Remove the lamp.
+6. Open the summary.
+7. Choose "Edit setup".
+
+At every step I checked the scene layers, the card states, the exact names in the summary and that state was preserved. I also checked:
+
+- that the scene stays in view after each tap on mobile;
+- that rapid switching settles on the last choice;
+- that Escape closes the summary;
+- that there are no console errors.
+
+All 9 desk × chair combinations with every accessory were reviewed visually. `npm run build` and `npm run lint` pass.
+
+## With more time
+
+- Pre-rendered or photographic assets in the same anchor system: real product shots on a matched camera, with cast shadows that respond to the selected desk.
+- Persist the configuration in the URL (`?desk=…&chair=…&acc=…`) so a setup can be shared, and the summary could become a real route.
+- Rental details per item (dimensions, availability, rental period) once real data exists, and a handoff to the actual booking flow.
+- A few unit tests for the reducer and `placeAccessory`, plus the Playwright scenario in CI.
+- Small touches: a hover preview of an option before you select it, and swipeable categories on mobile.
