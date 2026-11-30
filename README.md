@@ -26,6 +26,14 @@ The room is a layered 2D illustration. Every asset is a hand-drawn SVG in `publi
 - Layer order lives in the data (`LAYER_Z` plus a per-accessory `z`).
 - A card thumbnail is the same SVG file that appears in the room, so the preview always matches the card.
 
+Materials are procedural SVG filters, so each item reads like a soft product render rather than a flat drawing:
+
+- **Wood and textiles.** Wood grain, bouclé loops lit from the window, plaster and the woven rug are all `feTurbulence` textures.
+- **Shadows.** Soft blurred shadows fall to the right, away from the window, with contact shadows where objects touch a surface.
+- **Mesh and cane.** The mesh back and the cane webbing are see-through, so the desk shows behind them.
+- **Light.** A warm light pool comes from the lamp, and a faint glow comes from the screen.
+- **Finish.** A light film grain and a vignette over the stage bind the layers into one picture.
+
 SVG was chosen over photos or 3D because I could actually produce a complete, consistent set of assets. Every item shares a perspective and palette, the files are tiny, and they stay sharp at any size.
 
 ### State

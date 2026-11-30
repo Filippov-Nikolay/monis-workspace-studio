@@ -81,7 +81,7 @@ export function WorkspaceStudio() {
             workspace={resolved}
             className="h-[40svh] min-h-[230px] max-h-[440px] w-full shadow-[0_1px_0_rgba(40,30,20,0.08)] lg:h-full lg:max-h-none lg:rounded-[28px] lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.35)]"
           >
-            <div className="pointer-events-none absolute inset-x-5 bottom-5 z-50 hidden items-end justify-between gap-4 lg:flex">
+            <div className="pointer-events-none absolute inset-x-5 bottom-5 z-[70] hidden items-end justify-between gap-4 lg:flex">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-surface/80 px-4 py-2.5 text-sm text-ink-muted shadow-[0_8px_24px_-12px_rgba(40,30,20,0.35)] backdrop-blur-md">
                 <span className="font-semibold text-ink">{resolved.desk.name}</span>
                 <span aria-hidden="true">·</span>

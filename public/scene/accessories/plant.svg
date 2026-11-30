@@ -1,38 +1,79 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 196" width="150" height="196">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 210 226" width="210" height="226">
   <defs>
-    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#F3EDE3"/>
-      <stop offset="1" stop-color="#D6CBB9"/>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="glaze" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="12"/>
+      <feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0 0.32  0.5 0 0 0 -0.2"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <!-- leaf: lit from the upper left, darker towards the edge -->
+    <linearGradient id="leafA" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9CBB7F"/>
+      <stop offset="0.5" stop-color="#6E9157"/>
+      <stop offset="1" stop-color="#466A3B"/>
     </linearGradient>
-    <path id="leaf" d="M0 0 C8 -14 26 -16 40 -6 C30 6 12 10 0 0 Z"/>
+    <linearGradient id="leafB" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FA066"/>
+      <stop offset="1" stop-color="#3A5A33"/>
+    </linearGradient>
+    <linearGradient id="leafC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5E7F4E"/>
+      <stop offset="1" stop-color="#2F4A2A"/>
+    </linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="0.45" stop-color="#EEE6D8"/>
+      <stop offset="1" stop-color="#C4B7A2"/>
+    </linearGradient>
+    <g id="leaf">
+      <path d="M0 0 C8 -15 27 -17 42 -6 C31 7 12 11 0 0 Z"/>
+    </g>
+    <g id="vein">
+      <path d="M2 -1 C14 -6 26 -7 38 -6" stroke="#E3EED3" stroke-width="0.9" fill="none" opacity="0.55"/>
+    </g>
   </defs>
-  <!-- contact shadow -->
-  <ellipse cx="78" cy="189" rx="38" ry="4.5" fill="#000" opacity="0.16"/>
-  <!-- stems -->
-  <g stroke="#5D7A52" stroke-width="2.4" fill="none" stroke-linecap="round">
-    <path d="M74 132 C70 104 52 84 34 70"/>
-    <path d="M76 132 C78 96 80 62 76 30"/>
-    <path d="M78 132 C88 108 106 90 124 82"/>
-    <path d="M74 132 C64 116 46 112 22 112"/>
+
+  <!-- shadows on the desk -->
+  <polygon points="52,188 108,188 146,194 76,195" fill="#1A1008" opacity="0.2" filter="url(#b4)"/>
+  <ellipse cx="78" cy="189" rx="30" ry="3.5" fill="#1A1008" opacity="0.45" filter="url(#b2)"/>
+
+  <!-- back leaves (darker, in shade) -->
+  <g stroke="#4F6B43" stroke-width="2.2" fill="none" stroke-linecap="round">
+    <path d="M80 132 C88 108 106 90 124 82"/>
     <path d="M80 132 C96 124 116 126 134 132"/>
     <path d="M76 132 C84 110 98 86 100 54"/>
   </g>
-  <!-- leaves -->
-  <g>
-    <use href="#leaf" transform="translate(34 70) rotate(-150) scale(1.05)" fill="#5F7F55"/>
-    <use href="#leaf" transform="translate(76 30) rotate(-100)" fill="#6F8F60"/>
-    <use href="#leaf" transform="translate(76 30) rotate(-60) scale(0.9)" fill="#4F6E47"/>
-    <use href="#leaf" transform="translate(124 82) rotate(-20)" fill="#6F8F60"/>
-    <use href="#leaf" transform="translate(22 112) rotate(170) scale(0.95)" fill="#4F6E47"/>
-    <use href="#leaf" transform="translate(134 132) rotate(10) scale(0.85)" fill="#5F7F55"/>
-    <use href="#leaf" transform="translate(100 54) rotate(-60) scale(0.95)" fill="#5F7F55"/>
-    <use href="#leaf" transform="translate(56 96) rotate(-140) scale(0.85)" fill="#7E9C6B"/>
-    <use href="#leaf" transform="translate(92 104) rotate(-30) scale(0.8)" fill="#7E9C6B"/>
-    <use href="#leaf" transform="translate(78 64) rotate(-120) scale(0.8)" fill="#6F8F60"/>
+  <use href="#leaf" transform="translate(124 82) rotate(-20)" fill="url(#leafC)"/>
+  <use href="#leaf" transform="translate(134 132) rotate(10) scale(0.85)" fill="url(#leafC)"/>
+  <use href="#leaf" transform="translate(100 54) rotate(-60) scale(0.95)" fill="url(#leafB)"/>
+  <use href="#vein" transform="translate(100 54) rotate(-60) scale(0.95)"/>
+  <use href="#leaf" transform="translate(92 104) rotate(-30) scale(0.8)" fill="url(#leafB)"/>
+
+  <!-- front leaves (lit) -->
+  <g stroke="#5D7A52" stroke-width="2.4" fill="none" stroke-linecap="round">
+    <path d="M74 132 C70 104 52 84 34 70"/>
+    <path d="M76 132 C78 96 80 62 76 30"/>
+    <path d="M74 132 C64 116 46 112 22 112"/>
   </g>
-  <!-- pot -->
+  <use href="#leaf" transform="translate(34 70) rotate(-150) scale(1.05)" fill="url(#leafA)"/>
+  <use href="#vein" transform="translate(34 70) rotate(-150) scale(1.05)"/>
+  <use href="#leaf" transform="translate(76 30) rotate(-100)" fill="url(#leafA)"/>
+  <use href="#vein" transform="translate(76 30) rotate(-100)"/>
+  <use href="#leaf" transform="translate(76 30) rotate(-60) scale(0.9)" fill="url(#leafB)"/>
+  <use href="#leaf" transform="translate(22 112) rotate(170) scale(0.95)" fill="url(#leafB)"/>
+  <use href="#vein" transform="translate(22 112) rotate(170) scale(0.95)"/>
+  <use href="#leaf" transform="translate(56 96) rotate(-140) scale(0.85)" fill="url(#leafA)"/>
+  <use href="#vein" transform="translate(56 96) rotate(-140) scale(0.85)"/>
+  <use href="#leaf" transform="translate(78 64) rotate(-120) scale(0.8)" fill="url(#leafA)"/>
+  <use href="#leaf" transform="translate(70 118) rotate(-170) scale(0.7)" fill="url(#leafB)"/>
+
+  <!-- ceramic pot with soil seen from slightly above -->
   <path d="M46 132 L110 132 L104 186 C104 189 101 190 98 190 L58 190 C55 190 52 189 52 186 Z" fill="url(#pot)"/>
-  <rect x="44" y="128" width="68" height="10" rx="3" fill="#EAE2D5"/>
-  <rect x="44" y="136" width="68" height="3" fill="#000" opacity="0.07"/>
-  <path d="M52 156 C70 150 88 162 106 154" stroke="#C9B89E" stroke-width="2" fill="none"/>
+  <path d="M46 132 L110 132 L104 186 C104 189 101 190 98 190 L58 190 C55 190 52 189 52 186 Z" filter="url(#glaze)"/>
+  <ellipse cx="78" cy="131" rx="34" ry="5" fill="#EFE8DC"/>
+  <ellipse cx="78" cy="131.5" rx="29" ry="3.6" fill="#4A3524"/>
+  <rect x="44" y="131" width="68" height="4" fill="#000" opacity="0.06"/>
+  <path d="M52 138 C52 160 54 176 57 186" stroke="#FFFFFF" stroke-width="3" opacity="0.55" fill="none" stroke-linecap="round"/>
+  <path d="M100 140 C99 160 98 176 97 186" stroke="#000" stroke-width="4" opacity="0.06" fill="none" stroke-linecap="round"/>
 </svg>

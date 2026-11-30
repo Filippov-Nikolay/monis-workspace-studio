@@ -2,8 +2,9 @@
  * Product catalog + scene placement data.
  *
  * Every scene asset is an SVG drawn in the same coordinate system as the room
- * (SCENE.width × SCENE.height units, 1 asset unit = 1 scene unit), so all items
- * share one camera, one light direction (window on the left) and one scale.
+ * (1 asset unit = 1 scene unit), so all items share one camera, one light
+ * direction (window on the left, shadows fall right) and one scale. Asset boxes
+ * include a margin for soft shadows; anchors are measured inside that box.
  *
  * Adding a product to an existing category = one entry here + one SVG in /public/scene.
  */
@@ -93,10 +94,10 @@ export const DESKS: readonly Desk[] = [
     thumbnail: "/scene/desks/oak-desk.svg",
     scene: {
       src: "/scene/desks/oak-desk.svg",
-      x: 290,
-      y: 380,
-      width: 620,
-      height: 312,
+      x: 250,
+      y: 370,
+      width: 700,
+      height: 342,
       surface: { y: 387, slots: { left: 344, center: 600, right: 846 } },
     },
   },
@@ -108,10 +109,10 @@ export const DESKS: readonly Desk[] = [
     thumbnail: "/scene/desks/graphite-lift-desk.svg",
     scene: {
       src: "/scene/desks/graphite-lift-desk.svg",
-      x: 270,
-      y: 372,
-      width: 660,
-      height: 324,
+      x: 230,
+      y: 362,
+      width: 740,
+      height: 354,
       surface: { y: 379, slots: { left: 330, center: 600, right: 866 } },
     },
   },
@@ -123,10 +124,10 @@ export const DESKS: readonly Desk[] = [
     thumbnail: "/scene/desks/teak-drawer-desk.svg",
     scene: {
       src: "/scene/desks/teak-drawer-desk.svg",
-      x: 310,
-      y: 392,
-      width: 580,
-      height: 300,
+      x: 270,
+      y: 382,
+      width: 660,
+      height: 330,
       surface: { y: 399, slots: { left: 362, center: 600, right: 830 } },
     },
   },
@@ -139,7 +140,7 @@ export const CHAIRS: readonly Chair[] = [
     name: "Cloud Bouclé Chair",
     detail: "Soft cream bouclé, oak legs",
     thumbnail: "/scene/chairs/boucle-chair.svg",
-    scene: { src: "/scene/chairs/boucle-chair.svg", x: 530, y: 332, width: 260, height: 442 },
+    scene: { src: "/scene/chairs/boucle-chair.svg", x: 490, y: 322, width: 340, height: 472 },
   },
   {
     id: "graphite-ergo-chair",
@@ -147,7 +148,7 @@ export const CHAIRS: readonly Chair[] = [
     name: "Graphite Ergo Chair",
     detail: "Mesh back, lumbar support",
     thumbnail: "/scene/chairs/ergo-chair.svg",
-    scene: { src: "/scene/chairs/ergo-chair.svg", x: 520, y: 283, width: 280, height: 486 },
+    scene: { src: "/scene/chairs/ergo-chair.svg", x: 480, y: 273, width: 360, height: 516 },
   },
   {
     id: "canggu-rattan-chair",
@@ -155,7 +156,7 @@ export const CHAIRS: readonly Chair[] = [
     name: "Canggu Rattan Chair",
     detail: "Teak frame, woven cane back",
     thumbnail: "/scene/chairs/rattan-chair.svg",
-    scene: { src: "/scene/chairs/rattan-chair.svg", x: 542, y: 328, width: 236, height: 446 },
+    scene: { src: "/scene/chairs/rattan-chair.svg", x: 502, y: 318, width: 316, height: 476 },
   },
 ];
 
@@ -168,10 +169,10 @@ export const ACCESSORIES: readonly Accessory[] = [
     thumbnail: "/scene/accessories/monitor.svg",
     scene: {
       src: "/scene/accessories/monitor.svg",
-      width: 270,
-      height: 226,
+      width: 330,
+      height: 256,
       slot: "center",
-      anchor: { x: 135, y: 219 },
+      anchor: { x: 165, y: 239 },
       z: 1,
     },
   },
@@ -183,10 +184,10 @@ export const ACCESSORIES: readonly Accessory[] = [
     thumbnail: "/scene/accessories/desk-lamp.svg",
     scene: {
       src: "/scene/accessories/desk-lamp.svg",
-      width: 176,
-      height: 214,
+      width: 236,
+      height: 244,
       slot: "left",
-      anchor: { x: 50, y: 207 },
+      anchor: { x: 80, y: 227 },
       z: 2,
     },
   },
@@ -198,10 +199,10 @@ export const ACCESSORIES: readonly Accessory[] = [
     thumbnail: "/scene/accessories/plant.svg",
     scene: {
       src: "/scene/accessories/plant.svg",
-      width: 150,
-      height: 196,
+      width: 210,
+      height: 226,
       slot: "right",
-      anchor: { x: 78, y: 190 },
+      anchor: { x: 108, y: 210 },
       z: 2,
     },
   },

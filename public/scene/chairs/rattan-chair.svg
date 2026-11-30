@@ -1,36 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 446" width="236" height="446">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -10 316 476" width="316" height="476">
   <defs>
-    <pattern id="cane" width="12" height="12" patternUnits="userSpaceOnUse">
-      <rect width="12" height="12" fill="#E2CBA2"/>
-      <path d="M0 6 H12 M6 0 V12" stroke="#C9A877" stroke-width="1.6"/>
-      <path d="M0 0 L12 12 M12 0 L0 12" stroke="#D3B588" stroke-width="1"/>
-      <circle cx="6" cy="6" r="2.2" fill="#F1E2C6"/>
+    <!-- open cane webbing: strands only, the room shows through the holes -->
+    <pattern id="cane" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 5 H10 M5 0 V10" stroke="#D8BB8A" stroke-width="1.7"/>
+      <path d="M0 0 L10 10 M10 0 L0 10" stroke="#C9A672" stroke-width="1.1"/>
+      <path d="M0 5 H10" stroke="#F3E3C4" stroke-width="0.5" transform="translate(0 -0.6)"/>
     </pattern>
-    <linearGradient id="caneShade" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#5E3A1F" stop-opacity="0.22"/>
-    </linearGradient>
+    <filter id="grainV" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.35 0.012" numOctaves="2" seed="17"/>
+      <feColorMatrix values="0 0 0 0 0.25  0 0 0 0 0.12  0 0 0 0 0.04  1.1 0 0 0 -0.45"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="b10" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
     <linearGradient id="frame" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#9A6438"/>
-      <stop offset="1" stop-color="#76461F"/>
+      <stop offset="0" stop-color="#B07646"/>
+      <stop offset="0.35" stop-color="#94592C"/>
+      <stop offset="1" stop-color="#5E3415"/>
     </linearGradient>
+    <linearGradient id="caneShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFF6E2" stop-opacity="0.25"/>
+      <stop offset="0.5" stop-color="#FFF6E2" stop-opacity="0"/>
+      <stop offset="1" stop-color="#3B1F0A" stop-opacity="0.35"/>
+    </linearGradient>
+    <mask id="caneMask"><path d="M36 248 L36 100 C36 54 74 24 118 24 C162 24 200 54 200 100 L200 248 Z" fill="#fff"/></mask>
+    <path id="arch" d="M20 262 L20 96 C20 38 66 6 118 6 C170 6 216 38 216 96 L216 262 L200 262 L200 100 C200 54 162 24 118 24 C74 24 36 54 36 100 L36 262 Z"/>
   </defs>
-  <!-- floor shadow -->
-  <ellipse cx="122" cy="436" rx="108" ry="8" fill="#3B2412" opacity="0.15"/>
+
+  <!-- floor shadows (with the cane pattern only faintly, since it is see-through) -->
+  <ellipse cx="124" cy="434" rx="104" ry="11" fill="#2A1A0C" opacity="0.26" filter="url(#b10)"/>
+  <polygon points="20,430 216,430 286,446 80,448" fill="#2A1A0C" opacity="0.1" filter="url(#b6)"/>
+  <g fill="#1A0E05" opacity="0.5" filter="url(#b2)">
+    <rect x="20" y="428" width="18" height="5" rx="2"/>
+    <rect x="198" y="428" width="18" height="5" rx="2"/>
+    <rect x="58" y="408" width="12" height="4" rx="2"/>
+    <rect x="166" y="408" width="12" height="4" rx="2"/>
+  </g>
+
   <!-- far legs -->
-  <rect x="58" y="262" width="12" height="150" fill="#6B3F1D"/>
-  <rect x="166" y="262" width="12" height="150" fill="#6B3F1D"/>
-  <!-- seat rail -->
-  <rect x="14" y="256" width="208" height="20" rx="4" fill="#85532B"/>
-  <!-- arched back frame with cane panel -->
-  <path d="M20 262 L20 96 C20 38 66 6 118 6 C170 6 216 38 216 96 L216 262 Z" fill="url(#frame)"/>
-  <path d="M36 248 L36 100 C36 54 74 24 118 24 C162 24 200 54 200 100 L200 248 Z" fill="url(#cane)"/>
-  <path d="M36 248 L36 100 C36 54 74 24 118 24 C162 24 200 54 200 100 L200 248 Z" fill="url(#caneShade)"/>
+  <rect x="58" y="262" width="12" height="150" fill="#5C3316"/>
+  <rect x="166" y="262" width="12" height="150" fill="#5C3316"/>
+
+  <!-- seat rail with a woven seat edge -->
+  <rect x="14" y="254" width="208" height="22" rx="4" fill="url(#frame)"/>
+  <rect x="14" y="254" width="208" height="22" rx="4" filter="url(#grainV)"/>
+  <rect x="18" y="255" width="200" height="2" rx="1" fill="#E1AE7C" opacity="0.6"/>
+
+  <!-- cane back panel -->
+  <g mask="url(#caneMask)">
+    <rect x="36" y="24" width="164" height="224" fill="#3B1F0A" opacity="0.12"/>
+    <rect x="36" y="24" width="164" height="224" fill="url(#cane)"/>
+    <rect x="36" y="24" width="164" height="224" fill="url(#caneShade)"/>
+  </g>
+  <!-- arched teak frame -->
+  <use href="#arch" fill="url(#frame)"/>
+  <use href="#arch" filter="url(#grainV)"/>
+  <path d="M22 260 L22 96 C22 40 68 8 118 8" fill="none" stroke="#E3B07D" stroke-width="1.6" opacity="0.7"/>
   <!-- cross rail -->
-  <rect x="34" y="176" width="168" height="8" rx="3" fill="#85532B"/>
+  <rect x="34" y="176" width="168" height="9" rx="3" fill="url(#frame)"/>
+  <rect x="36" y="177" width="160" height="1.5" fill="#E1AE7C" opacity="0.6"/>
+
   <!-- near legs -->
   <rect x="20" y="262" width="18" height="170" fill="url(#frame)"/>
+  <rect x="20" y="262" width="18" height="170" filter="url(#grainV)"/>
   <rect x="198" y="262" width="18" height="170" fill="url(#frame)"/>
+  <rect x="198" y="262" width="18" height="170" filter="url(#grainV)"/>
+  <rect x="20" y="276" width="18" height="8" fill="#2E1606" opacity="0.3"/>
+  <rect x="198" y="276" width="18" height="8" fill="#2E1606" opacity="0.3"/>
   <!-- stretcher -->
-  <rect x="38" y="378" width="160" height="7" rx="3" fill="#7A4A24"/>
+  <rect x="38" y="378" width="160" height="7" rx="3" fill="url(#frame)"/>
+  <rect x="38" y="378" width="160" height="1.5" fill="#D9A574" opacity="0.6"/>
 </svg>

@@ -1,40 +1,109 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 300" width="580" height="300">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -10 660 330" width="660" height="330">
   <defs>
+    <filter id="grainH" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.28" numOctaves="3" seed="14"/>
+      <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.18  0 0 0 0 0.07  1.3 0 0 0 -0.48"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="grainV" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.35 0.012" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.18  0 0 0 0 0.07  1.1 0 0 0 -0.45"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="b8" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
     <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#C9915C"/>
-      <stop offset="1" stop-color="#B57D4B"/>
+      <stop offset="0" stop-color="#D49E68"/>
+      <stop offset="0.5" stop-color="#C08553"/>
+      <stop offset="1" stop-color="#AD7444"/>
     </linearGradient>
-    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#AE7444"/>
-      <stop offset="1" stop-color="#965F35"/>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B57B49"/>
+      <stop offset="1" stop-color="#93602F"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.2"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.08"/>
     </linearGradient>
     <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#A86F40"/>
-      <stop offset="1" stop-color="#8B5630"/>
+      <stop offset="0" stop-color="#C38A56"/>
+      <stop offset="0.45" stop-color="#A56D3D"/>
+      <stop offset="0.5" stop-color="#8E5A2E"/>
+      <stop offset="1" stop-color="#7A4A24"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F3DBA6"/>
+      <stop offset="0.5" stop-color="#C9A262"/>
+      <stop offset="1" stop-color="#8E6C38"/>
+    </linearGradient>
+    <pattern id="cane" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#D9BA88"/>
+      <path d="M0 3 H6 M3 0 V6" stroke="#B48F58" stroke-width="0.9"/>
+      <path d="M0 0 L6 6 M6 0 L0 6" stroke="#C7A570" stroke-width="0.5"/>
+      <circle cx="3" cy="3" r="1.1" fill="#EEDDBD"/>
+    </pattern>
+    <linearGradient id="inset" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.3"/>
+      <stop offset="0.25" stop-color="#000" stop-opacity="0"/>
+      <stop offset="0.85" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity="0.15"/>
     </linearGradient>
   </defs>
-  <!-- floor shadow -->
-  <ellipse cx="294" cy="290" rx="276" ry="8" fill="#3B2412" opacity="0.12"/>
-  <!-- back legs -->
-  <rect x="58" y="60" width="16" height="216" fill="#7F4F2C"/>
-  <rect x="506" y="60" width="16" height="216" fill="#7F4F2C"/>
-  <!-- tabletop -->
-  <polygon points="12,0 568,0 580,12 0,12" fill="url(#top)"/>
-  <rect x="0" y="12" width="580" height="14" fill="url(#wood)"/>
-  <rect x="0" y="24" width="580" height="2" fill="#5E3A1F" opacity="0.35"/>
-  <!-- apron with drawer -->
-  <rect x="22" y="26" width="536" height="44" fill="#A26B3D"/>
-  <rect x="22" y="26" width="536" height="5" fill="#000" opacity="0.12"/>
-  <rect x="190" y="32" width="200" height="32" rx="2" fill="#B07848"/>
-  <rect x="190" y="32" width="200" height="32" rx="2" fill="none" stroke="#7F4F2C" stroke-width="1.5"/>
-  <rect x="270" y="45" width="40" height="6" rx="3" fill="#D6B47A"/>
-  <rect x="270" y="49" width="40" height="2" rx="1" fill="#9C7A45"/>
-  <!-- rattan inlay panels either side of the drawer -->
-  <g fill="none" stroke="#D8B98A" stroke-width="1" opacity="0.7">
-    <rect x="44" y="34" width="132" height="28"/>
-    <rect x="404" y="34" width="132" height="28"/>
+
+  <!-- floor shadows -->
+  <ellipse cx="300" cy="288" rx="285" ry="10" fill="#2A1A0C" opacity="0.24" filter="url(#b8)"/>
+  <g fill="#2A1A0C" opacity="0.18" filter="url(#b3)">
+    <polygon points="22,288 46,288 110,298 84,300"/>
+    <polygon points="534,288 558,288 620,298 596,300"/>
   </g>
-  <!-- front legs, straight and square -->
-  <rect x="22" y="26" width="24" height="262" fill="url(#leg)"/>
-  <rect x="534" y="26" width="24" height="262" fill="url(#leg)"/>
+  <g fill="#1A0E05" opacity="0.5" filter="url(#b2)">
+    <rect x="22" y="285" width="24" height="5" rx="2"/>
+    <rect x="534" y="285" width="24" height="5" rx="2"/>
+    <rect x="58" y="274" width="16" height="4" rx="2"/>
+    <rect x="506" y="274" width="16" height="4" rx="2"/>
+  </g>
+
+  <!-- back legs -->
+  <rect x="58" y="60" width="16" height="216" fill="#6E4120"/>
+  <rect x="506" y="60" width="16" height="216" fill="#6E4120"/>
+
+  <!-- tabletop -->
+  <polygon points="12,0 568,0 580,13 0,13" fill="url(#top)"/>
+  <polygon points="12,0 568,0 580,13 0,13" filter="url(#grainH)"/>
+  <polygon points="12,0 280,0 210,13 0,13" fill="#FFFFFF" opacity="0.16"/>
+  <rect x="0" y="13" width="580" height="14" fill="url(#wood)"/>
+  <rect x="0" y="13" width="580" height="14" filter="url(#grainH)"/>
+  <rect x="0" y="13" width="580" height="14" fill="url(#sheen)"/>
+  <rect x="0" y="13" width="580" height="1.5" fill="#E9BE8D"/>
+  <rect x="0" y="25.5" width="580" height="1.5" fill="#4A2A10" opacity="0.5"/>
+
+  <!-- apron with drawer -->
+  <rect x="22" y="27" width="536" height="44" fill="#A46C3C"/>
+  <rect x="22" y="27" width="536" height="44" filter="url(#grainH)"/>
+  <rect x="22" y="27" width="536" height="8" fill="#2E1606" opacity="0.3"/>
+  <rect x="44" y="35" width="134" height="28" fill="url(#cane)"/>
+  <rect x="402" y="35" width="134" height="28" fill="url(#cane)"/>
+  <rect x="44" y="35" width="134" height="28" fill="url(#inset)"/>
+  <rect x="402" y="35" width="134" height="28" fill="url(#inset)"/>
+  <!-- drawer front -->
+  <rect x="190" y="33" width="200" height="32" rx="1.5" fill="#B47B48"/>
+  <rect x="190" y="33" width="200" height="32" rx="1.5" filter="url(#grainH)"/>
+  <rect x="190" y="33" width="200" height="32" rx="1.5" fill="url(#sheen)"/>
+  <rect x="188" y="31" width="204" height="2" fill="#3B1F0A" opacity="0.45"/>
+  <rect x="188" y="65" width="204" height="1.5" fill="#3B1F0A" opacity="0.35"/>
+  <rect x="190" y="33" width="1.5" height="32" fill="#E1B07C" opacity="0.7"/>
+  <!-- brass pull -->
+  <rect x="270" y="50" width="42" height="5" rx="2.5" fill="#3B1F0A" opacity="0.35" filter="url(#b2)"/>
+  <rect x="270" y="45" width="40" height="7" rx="3.5" fill="url(#brass)"/>
+  <rect x="273" y="46" width="28" height="1.5" rx="0.75" fill="#FFF4D6" opacity="0.8"/>
+
+  <!-- front legs: square, lit face on the left -->
+  <rect x="22" y="27" width="24" height="262" fill="url(#leg)"/>
+  <rect x="22" y="27" width="24" height="262" filter="url(#grainV)"/>
+  <rect x="534" y="27" width="24" height="262" fill="url(#leg)"/>
+  <rect x="534" y="27" width="24" height="262" filter="url(#grainV)"/>
+  <rect x="22" y="27" width="24" height="10" fill="#2E1606" opacity="0.25"/>
+  <rect x="534" y="27" width="24" height="10" fill="#2E1606" opacity="0.25"/>
 </svg>

@@ -1,30 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 226" width="270" height="226">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 330 256" width="330" height="256">
   <defs>
-    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#E9DCC6"/>
-      <stop offset="0.55" stop-color="#E7C9A2"/>
-      <stop offset="1" stop-color="#C9A27E"/>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="b14" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.4"/></filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E7D9C3"/>
+      <stop offset="0.45" stop-color="#F2D7AE"/>
+      <stop offset="0.7" stop-color="#E3B98C"/>
+      <stop offset="1" stop-color="#B88E6A"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFF6DF"/>
+      <stop offset="0.4" stop-color="#FCE5B9" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#F6D39E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#A3B39A"/>
+      <stop offset="1" stop-color="#7F977F"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5E7C66"/>
+      <stop offset="1" stop-color="#3E5848"/>
+    </linearGradient>
+    <linearGradient id="glare" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.4" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="0.41" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="alu" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#C9CACC"/>
-      <stop offset="0.5" stop-color="#E6E7E8"/>
-      <stop offset="1" stop-color="#A9AAAD"/>
+      <stop offset="0" stop-color="#E9EAEC"/>
+      <stop offset="0.4" stop-color="#C9CBCE"/>
+      <stop offset="1" stop-color="#8E9095"/>
     </linearGradient>
+    <linearGradient id="aluTop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F4F5F6"/>
+      <stop offset="1" stop-color="#B8BABE"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2E2F32"/>
+      <stop offset="1" stop-color="#151517"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="5" y="5" width="260" height="142"/></clipPath>
   </defs>
-  <!-- contact shadow -->
-  <ellipse cx="139" cy="219" rx="62" ry="5" fill="#000" opacity="0.16"/>
+
+  <!-- faint light the screen spills on the wall -->
+  <rect x="10" y="10" width="250" height="140" rx="8" fill="#FFF3DE" opacity="0.4" filter="url(#b14)"/>
+
+  <!-- shadows on the desk: contact under the foot, cast to the right -->
+  <polygon points="92,219 190,219 236,224 120,225" fill="#1A1008" opacity="0.22" filter="url(#b4)"/>
+  <ellipse cx="138" cy="219" rx="54" ry="3.5" fill="#1A1008" opacity="0.45" filter="url(#b2)"/>
+
   <!-- stand -->
-  <rect x="127" y="148" width="16" height="62" fill="url(#alu)"/>
-  <path d="M86 210 L184 210 L192 219 L78 219 Z" fill="url(#alu)"/>
-  <rect x="78" y="218" width="114" height="2" fill="#000" opacity="0.15"/>
+  <rect x="126" y="140" width="18" height="72" fill="url(#alu)"/>
+  <rect x="126" y="140" width="18" height="10" fill="#000" opacity="0.35"/>
+  <rect x="127" y="150" width="2" height="62" fill="#FFFFFF" opacity="0.7"/>
+  <path d="M88 211 L184 211 L192 218 L80 218 Z" fill="url(#aluTop)"/>
+  <rect x="80" y="217.5" width="112" height="2.5" fill="#7E8085"/>
+
   <!-- display -->
-  <rect x="0" y="0" width="270" height="160" rx="7" fill="#1E1E20"/>
-  <rect x="7" y="7" width="256" height="140" rx="2" fill="url(#screen)"/>
-  <!-- calm wallpaper: sun over hills -->
-  <circle cx="176" cy="66" r="20" fill="#F4E3C4"/>
-  <path d="M7 116 C50 92 86 104 124 90 C162 76 206 92 263 80 L263 147 L7 147 Z" fill="#9DAE95"/>
-  <path d="M7 130 C60 116 110 124 160 112 C200 104 236 112 263 106 L263 147 L7 147 Z" fill="#6E8A73"/>
-  <!-- chin and highlight -->
-  <rect x="0" y="147" width="270" height="13" rx="0" fill="#1E1E20"/>
-  <path d="M7 7 L120 7 L60 147 L7 147 Z" fill="#fff" opacity="0.06"/>
+  <rect x="0" y="0" width="270" height="160" rx="5" fill="url(#bezel)"/>
+  <rect x="0.5" y="0.5" width="269" height="2" rx="1" fill="#6A6C70" opacity="0.8"/>
+  <g clip-path="url(#screen)">
+    <rect x="5" y="5" width="260" height="142" fill="url(#sky)"/>
+    <circle cx="182" cy="70" r="36" fill="url(#sun)"/>
+    <g filter="url(#soft)">
+      <path d="M5 108 C46 86 84 98 122 86 C160 72 206 86 265 74 L265 147 L5 147 Z" fill="url(#hillFar)"/>
+      <path d="M5 126 C60 110 110 120 160 108 C200 100 236 108 265 102 L265 147 L5 147 Z" fill="url(#hillNear)"/>
+    </g>
+    <rect x="5" y="5" width="260" height="142" fill="url(#glare)"/>
+  </g>
+  <!-- chin -->
+  <rect x="0" y="147" width="270" height="13" rx="2" fill="url(#bezel)"/>
+  <rect x="131" y="152" width="8" height="2" rx="1" fill="#5A5C60"/>
 </svg>
