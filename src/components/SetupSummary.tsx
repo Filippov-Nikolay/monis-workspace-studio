@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- local vector thumbnails */
 import { useEffect, useRef } from "react";
-import type { Product } from "@/lib/catalog";
+import { deskLengthCm, type Product } from "@/lib/catalog";
 import type { ResolvedWorkspace } from "@/lib/workspace-config";
 import { WorkspacePreview } from "./WorkspacePreview";
 import { ArrowLeftIcon } from "./icons";
@@ -81,7 +81,13 @@ export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
 
             <div>
               <ul className="divide-y divide-line">
-                {desk && <Row label="Desk" product={desk} />}
+                {desk && (
+                  <Row
+                    label="Desk"
+                    product={desk}
+                    name={`${desk.name}, ${workspace.deskSize.label === "Standard" ? "" : `${workspace.deskSize.label} `}${deskLengthCm(desk)} cm`}
+                  />
+                )}
                 {chair && <Row label="Chair" product={chair} />}
                 {accessories.map(({ item, name }) => (
                   <Row key={item.id} label="Accessory" product={item} name={name} />

@@ -25,6 +25,7 @@ export function WorkspaceStudio() {
     resolved,
     selectDesk,
     selectChair,
+    setDeskSize,
     clearAccessories,
     toggleAccessory,
     setAccessoryOption,
@@ -71,6 +72,13 @@ export function WorkspaceStudio() {
     },
     [config.accessoryIds, toggleAccessory],
   );
+  const onDeskSize = useCallback(
+    (size: string) => {
+      setDeskSize(size);
+      setAnnouncement(`Desk size ${size.toUpperCase()}`);
+    },
+    [setDeskSize],
+  );
   const onAccessoryOption = useCallback(
     (id: string, optionId: string) => {
       setAccessoryOption(id, optionId);
@@ -105,6 +113,7 @@ export function WorkspaceStudio() {
   const isDefault =
     config.deskId === DEFAULT_CONFIG.deskId &&
     config.chairId === DEFAULT_CONFIG.chairId &&
+    config.deskSize === DEFAULT_CONFIG.deskSize &&
     config.accessoryIds.length === 0;
   const startOver = useCallback(() => {
     replaceConfig(DEFAULT_CONFIG);
@@ -235,6 +244,7 @@ export function WorkspaceStudio() {
               onSelectChair={onSelectChair}
               onToggleAccessory={onToggleAccessory}
               onAccessoryOption={onAccessoryOption}
+              onDeskSize={onDeskSize}
             />
           </div>
 

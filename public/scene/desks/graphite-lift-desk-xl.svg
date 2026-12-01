@@ -1,0 +1,101 @@
+<svg data-size="xl" xmlns="http://www.w3.org/2000/svg" viewBox="-40 -10 820 354" width="820" height="354">
+  <defs>
+    <filter id="grainH" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.004 0.3" numOctaves="3" seed="21"/>
+      <feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.05  1.4 0 0 0 -0.5"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="powder" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="5"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.1 0 0 0 -0.04"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="b3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="b8" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="8"/></filter>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6E5747"/>
+      <stop offset="0.4" stop-color="#584536"/>
+      <stop offset="1" stop-color="#46362A"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4A392C"/>
+      <stop offset="1" stop-color="#2B211A"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5A5A5E"/>
+      <stop offset="0.18" stop-color="#3A3A3D"/>
+      <stop offset="0.7" stop-color="#222224"/>
+      <stop offset="1" stop-color="#151516"/>
+    </linearGradient>
+    <linearGradient id="metalH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3C3C3F"/>
+      <stop offset="1" stop-color="#18181A"/>
+    </linearGradient>
+    <linearGradient id="colAO" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0.45"/>
+      <stop offset="0.2" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- floor shadows -->
+  <ellipse cx="380" cy="310" rx="360" ry="11" fill="#1A1008" opacity="0.25" filter="url(#b8)"/>
+  <g fill="#1A1008" opacity="0.18" filter="url(#b3)">
+    <polygon points="34,306 128,306 196,318 92,320"/>
+    <polygon points="612,306 706,306 774,318 670,320"/>
+  </g>
+  <g fill="#0E0905" opacity="0.5" filter="url(#b3)">
+    <rect x="36" y="304" width="92" height="6" rx="3"/>
+    <rect x="614" y="304" width="92" height="6" rx="3"/>
+  </g>
+
+  <!-- frame under the top -->
+  <rect x="40" y="34" width="660" height="16" rx="2" fill="url(#metalH)"/>
+  <rect x="40" y="34" width="660" height="7" fill="#000" opacity="0.35"/>
+  <rect x="340" y="48" width="70" height="12" rx="3" fill="#1C1C1E"/>
+
+  <!-- tabletop: walnut veneer -->
+  <polygon points="12,0 728,0 740,13 0,13" fill="url(#top)"/>
+  <polygon points="12,0 728,0 740,13 0,13" filter="url(#grainH)"/>
+  <polygon points="12,0 320,0 250,13 0,13" fill="url(#sheen)"/>
+  <rect x="0" y="13" width="740" height="22" fill="url(#edge)"/>
+  <rect x="0" y="13" width="740" height="22" filter="url(#grainH)"/>
+  <rect x="0" y="13" width="740" height="22" fill="url(#sheen)"/>
+  <rect x="0" y="13" width="740" height="1.5" fill="#9C8370"/>
+  <rect x="0" y="33.5" width="740" height="1.5" fill="#000" opacity="0.5"/>
+
+  <!-- telescopic columns -->
+  <g>
+    <rect x="64" y="35" width="34" height="140" fill="url(#metal)"/>
+    <rect x="64" y="35" width="34" height="140" filter="url(#powder)"/>
+    <rect x="64" y="35" width="34" height="140" fill="url(#colAO)"/>
+    <rect x="68" y="173" width="26" height="128" fill="url(#metal)"/>
+    <rect x="64" y="171" width="34" height="5" fill="#0C0C0D"/>
+    <rect x="65" y="36" width="2" height="138" fill="#8A8A8F" opacity="0.6"/>
+    <rect x="69" y="176" width="1.5" height="124" fill="#7A7A80" opacity="0.5"/>
+  </g>
+  <g>
+    <rect x="642" y="35" width="34" height="140" fill="url(#metal)"/>
+    <rect x="642" y="35" width="34" height="140" filter="url(#powder)"/>
+    <rect x="642" y="35" width="34" height="140" fill="url(#colAO)"/>
+    <rect x="646" y="173" width="26" height="128" fill="url(#metal)"/>
+    <rect x="642" y="171" width="34" height="5" fill="#0C0C0D"/>
+    <rect x="643" y="36" width="2" height="138" fill="#8A8A8F" opacity="0.5"/>
+    <rect x="647" y="176" width="1.5" height="124" fill="#7A7A80" opacity="0.4"/>
+  </g>
+  <!-- feet -->
+  <rect x="34" y="296" width="94" height="12" rx="5" fill="url(#metalH)"/>
+  <rect x="38" y="296" width="86" height="2" rx="1" fill="#6A6A6F" opacity="0.7"/>
+  <rect x="612" y="296" width="94" height="12" rx="5" fill="url(#metalH)"/>
+  <rect x="616" y="296" width="86" height="2" rx="1" fill="#6A6A6F" opacity="0.6"/>
+
+  <!-- control panel -->
+  <rect x="678" y="35" width="38" height="11" rx="3" fill="#1E1E20"/>
+  <rect x="680" y="35" width="34" height="1.5" fill="#55555A"/>
+  <circle cx="609" cy="41" r="1.8" fill="#8FC2A3"/>
+  <rect x="696" y="39.5" width="6" height="3" rx="1" fill="#3A3A3D"/>
+  <rect x="705" y="39.5" width="6" height="3" rx="1" fill="#3A3A3D"/>
+</svg>

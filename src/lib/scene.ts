@@ -1,6 +1,7 @@
 import {
   ACCESSORIES,
   CHAIRS,
+  DESK_SIZES,
   DESKS,
   LAYER_Z,
   type AccessoryLayer,
@@ -31,7 +32,7 @@ const accessoryLayerKey = (accessoryId: string, layerId: string) => `${accessory
  * walks this list, so DOM order never changes and no layer is re-mounted.
  */
 export const LAYER_ORDER: readonly string[] = [
-  ...DESKS.map((d) => `desk:${d.id}`),
+  ...DESKS.flatMap((d) => DESK_SIZES.map((size) => `desk:${d.id}:${size.id}`)),
   ...new Set(ACCESSORIES.flatMap((a) => a.options.flatMap((o) => o.layers.map((l) => accessoryLayerKey(a.id, l.id))))),
   ...CHAIRS.map((c) => `chair:${c.id}`),
 ];
@@ -47,7 +48,7 @@ function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<Su
   if (place.on === "surface") {
     const yields = place.yieldTo && occupied.has(place.yieldTo.slot);
     x = desk.scene.surface.slots[place.slot] + (place.dx ?? 0) + (yields ? place.yieldTo!.dx : 0);
-    y = desk.scene.surface.y;
+    y = desk.scene.surface.y + (place.dy ?? 0);
   } else if (place.on === "floor") {
     x = desk.scene.floor.spots[place.spot] + (place.dx ?? 0);
     y = desk.scene.floor.y;
@@ -56,7 +57,7 @@ function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<Su
 }
 
 /** Turns a configuration into positioned layers, grouped by how they swap. */
-export function buildScene({ desk, chair, accessories }: ResolvedWorkspace) {
+export function buildScene({ desk, deskSize, chair, accessories }: ResolvedWorkspace) {
   const active = accessories.flatMap(({ item, layers }) =>
     layers.map((layer) => ({ accessoryId: item.id, layer })),
   );
@@ -111,7 +112,8 @@ export function buildScene({ desk, chair, accessories }: ResolvedWorkspace) {
   });
 
   return {
-    desk: desk ? ({ id: `desk:${desk.id}`, ...desk.scene, z: LAYER_Z.desk } satisfies SceneLayer) : null,
+    // Keyed by size too, so a longer desk crossfades in instead of jumping.
+    desk: desk ? ({ id: `desk:${desk.id}:${deskSize.id}`, ...desk.scene, z: LAYER_Z.desk } satisfies SceneLayer) : null,
     chair: chair ? ({ id: `chair:${chair.id}`, ...chair.scene, z: LAYER_Z.chair } satisfies SceneLayer) : null,
     accessories: [...standing, ...mounted],
   };

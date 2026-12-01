@@ -7,6 +7,8 @@ import {
   getChair,
   getDesk,
   getOption,
+  getDeskSize,
+  sizedDesk,
   MOUNT_NEEDS,
   type Accessory,
   type AccessoryLayer,
@@ -19,6 +21,8 @@ import {
 export interface WorkspaceConfig {
   /** null = "No desk" / "No chair": the user has their own or doesn't need one. */
   deskId: string | null;
+  /** Desk length: "standard" | "xl" | "xxl" (kept when switching desks). */
+  deskSize: string;
   chairId: string | null;
   /** Added accessories, kept in catalog order so every view lists them the same way. */
   accessoryIds: readonly string[];
@@ -31,6 +35,7 @@ export interface WorkspaceConfig {
 
 export const DEFAULT_CONFIG: WorkspaceConfig = {
   deskId: DESKS[0].id,
+  deskSize: "standard",
   chairId: CHAIRS[0].id,
   accessoryIds: [],
   accessoryOptions: {},
@@ -38,6 +43,7 @@ export const DEFAULT_CONFIG: WorkspaceConfig = {
 
 type Action =
   | { type: "selectDesk"; id: string | null }
+  | { type: "setDeskSize"; size: string }
   | { type: "selectChair"; id: string | null }
   | { type: "clearAccessories" }
   | { type: "toggleAccessory"; id: string }
@@ -79,6 +85,8 @@ function reducer(state: WorkspaceConfig, action: Action): WorkspaceConfig {
         accessoryIds: withAccessory(state.accessoryIds, action.id, true),
         accessoryOptions: { ...state.accessoryOptions, [action.id]: action.optionId },
       };
+    case "setDeskSize":
+      return state.deskSize === action.size ? state : { ...state, deskSize: action.size };
     case "clearAccessories":
       return state.accessoryIds.length ? { ...state, accessoryIds: [] } : state;
     case "replace":
@@ -97,7 +105,9 @@ export interface ResolvedAccessory {
 }
 
 export interface ResolvedWorkspace {
+  /** The desk at the chosen length (wider drawing, slots moved out). */
   desk: Desk | null;
+  deskSize: ReturnType<typeof getDeskSize>;
   chair: Chair | null;
   accessories: ResolvedAccessory[];
 }
@@ -150,7 +160,7 @@ export function optionChoices(item: Accessory, resolved: readonly ResolvedAccess
 }
 
 export function resolveConfig(config: WorkspaceConfig): ResolvedWorkspace {
-  const desk = config.deskId ? getDesk(config.deskId) : null;
+  const desk = config.deskId ? sizedDesk(getDesk(config.deskId), config.deskSize) : null;
   const accessories: ResolvedAccessory[] = [];
   // Catalog order guarantees a required accessory is resolved before its dependants.
   for (const id of config.accessoryIds) {
@@ -169,7 +179,12 @@ export function resolveConfig(config: WorkspaceConfig): ResolvedWorkspace {
       option.countable && layers.length > 1 ? `${option.fullName} × ${layers.length}` : option.fullName;
     accessories.push({ item, option, layers, name });
   }
-  return { desk, chair: config.chairId ? getChair(config.chairId) : null, accessories };
+  return {
+    desk,
+    deskSize: getDeskSize(config.deskSize),
+    chair: config.chairId ? getChair(config.chairId) : null,
+    accessories,
+  };
 }
 
 /**
@@ -191,6 +206,7 @@ export function useWorkspaceConfig(initial: WorkspaceConfig = DEFAULT_CONFIG) {
   const selectDesk = useCallback((id: string | null) => dispatch({ type: "selectDesk", id }), []);
   const selectChair = useCallback((id: string | null) => dispatch({ type: "selectChair", id }), []);
   const clearAccessories = useCallback(() => dispatch({ type: "clearAccessories" }), []);
+  const setDeskSize = useCallback((size: string) => dispatch({ type: "setDeskSize", size }), []);
   const toggleAccessory = useCallback(
     (id: string) => dispatch({ type: "toggleAccessory", id }),
     [],
@@ -210,6 +226,7 @@ export function useWorkspaceConfig(initial: WorkspaceConfig = DEFAULT_CONFIG) {
     resolved,
     selectDesk,
     selectChair,
+    setDeskSize,
     clearAccessories,
     toggleAccessory,
     setAccessoryOption,

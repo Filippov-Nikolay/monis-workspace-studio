@@ -81,6 +81,22 @@ Options that don't fit stay visible but disabled, with the reason. Availability 
 
 While an arm is in the setup, screens switch to their stand-less drawings (`srcWhen`).
 
+### Desk sizes and peripherals
+
+Every desk comes in Standard, XL and XXL lengths. XL and XXL add about 20 cm and 40 cm.
+
+The longer drawings are produced from the originals by lengthening, not stretching: the right half moves out, and only parts that cross the middle grow. `sizedDesk()` moves the desk's slots and floor spots out with its ends, so the lamp, the plant and a PC beside the desk follow the edges.
+
+The Input and Audio sections add three accessories:
+
+- a keyboard, full-size or compact;
+- a mouse or a trackpad;
+- a pair of bookshelf speakers or a soundbar.
+
+Front-row items sit nearer the desk edge through the `dy` placement field.
+
+The chair stands pulled out to the right, like in a room photo, so the front of the desk stays visible.
+
 ### Navigating the panel
 
 Each category has a "None" choice: no desk, no chair, or no accessories. Without a desk, accessories show that they need one, and an empty setup can't be rented.

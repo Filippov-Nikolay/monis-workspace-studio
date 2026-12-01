@@ -1,4 +1,4 @@
-import { ACCESSORIES, CATEGORIES, CHAIRS, DESKS, type Category } from "./catalog";
+import { ACCESSORIES, CATEGORIES, CHAIRS, DESKS, getDeskSize, type Category } from "./catalog";
 import type { WorkspaceConfig } from "./workspace-config";
 
 /** Bump the version if the stored shape changes incompatibly. */
@@ -30,7 +30,8 @@ export function loadSetup(): SavedSetup | null {
       if (a.options.some((o) => o.id === value)) accessoryOptions[a.id] = value as string;
     }
     const category = CATEGORIES.find((cat) => cat.id === data.category)?.id ?? "desk";
-    return { config: { deskId, chairId, accessoryIds, accessoryOptions }, category };
+    const deskSize = getDeskSize(c.deskSize).id;
+    return { config: { deskId, deskSize, chairId, accessoryIds, accessoryOptions }, category };
   } catch {
     return null; // private mode, blocked storage or malformed data: start fresh
   }

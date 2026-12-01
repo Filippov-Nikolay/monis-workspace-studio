@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Product } from "@/lib/catalog";
 import { previewChoices, type ResolvedWorkspace, type WorkspaceConfig } from "@/lib/workspace-config";
+import { DeskSizePicker } from "./DeskSizePicker";
 import { OptionChips } from "./OptionChips";
 import { OptionSelect } from "./OptionSelect";
 import { ProductCard } from "./ProductCard";
@@ -16,6 +17,7 @@ interface ProductPickerProps {
   onSelectChair: (id: string | null) => void;
   onToggleAccessory: (id: string) => void;
   onAccessoryOption: (id: string, optionId: string) => void;
+  onDeskSize: (size: string) => void;
 }
 
 const sectionId = (category: Category, group: string) =>
@@ -35,6 +37,7 @@ export function ProductPicker({
   onSelectChair,
   onToggleAccessory,
   onAccessoryOption,
+  onDeskSize,
 }: ProductPickerProps) {
   const isSelected = (id: string) =>
     category === "desk"
@@ -104,7 +107,15 @@ export function ProductPicker({
 
   // Sections, in catalog order of first appearance.
   const groups = [...new Set(items.map((i) => i.group).filter((g): g is string => Boolean(g)))];
-  if (groups.length < 2) return <ul className={listClass}>{items.map(renderCard)}</ul>;
+  if (groups.length < 2)
+    return (
+      <>
+        <ul className={listClass}>{items.map(renderCard)}</ul>
+        {category === "desk" && config.deskId && (
+          <DeskSizePicker deskId={config.deskId} value={config.deskSize} onChange={onDeskSize} />
+        )}
+      </>
+    );
 
   return (
     <Sections

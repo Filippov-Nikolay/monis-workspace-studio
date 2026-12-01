@@ -84,7 +84,11 @@ export interface Desk extends BaseProduct {
 
 export interface Chair extends BaseProduct {
   category: "chair";
-  /** Chairs are drawn so their feet land on the same floor line (y = 760). */
+  /**
+   * Chairs are drawn so their feet land on the same floor line (y = 760). They
+   * stand pulled out to the right, like in a room photo, so the front of the
+   * desk (keyboard, mouse) stays in view.
+   */
   scene: SceneBox;
 }
 
@@ -93,6 +97,8 @@ export type LayerPlacement =
       on: "surface";
       slot: SurfaceSlot;
       dx?: number;
+      /** Towards the front edge of the tabletop (+) or the back (−); front-row items like a keyboard. */
+      dy?: number;
       /** Step aside when another active item occupies `slot` (e.g. the plant makes room for a PC). */
       yieldTo?: { slot: SurfaceSlot; dx: number };
     }
@@ -183,7 +189,7 @@ export const DESKS: readonly Desk[] = [
       width: 700,
       height: 342,
       surface: { y: 387, slots: { left: 344, center: 600, right: 846, edgeRight: 856 } },
-      floor: { y: 690, spots: { under: 800, beside: 962 } },
+      floor: { y: 690, spots: { under: 420, beside: 962 } },
     },
   },
   {
@@ -200,7 +206,7 @@ export const DESKS: readonly Desk[] = [
       width: 740,
       height: 354,
       surface: { y: 379, slots: { left: 330, center: 600, right: 866, edgeRight: 876 } },
-      floor: { y: 690, spots: { under: 782, beside: 984 } },
+      floor: { y: 690, spots: { under: 452, beside: 984 } },
     },
   },
   {
@@ -218,10 +224,53 @@ export const DESKS: readonly Desk[] = [
       width: 660,
       height: 330,
       surface: { y: 399, slots: { left: 362, center: 600, right: 830, edgeRight: 836 } },
-      floor: { y: 690, spots: { under: 786, beside: 944 } },
+      floor: { y: 690, spots: { under: 426, beside: 944 } },
     },
   },
 ];
+
+/**
+ * Desk lengths. Each desk has a drawing per size (gen_desk_sizes.py lengthens the
+ * original without stretching legs); everything placed on or around the desk
+ * moves out with its ends.
+ */
+export const DESK_SIZES = [
+  { id: "standard", label: "Standard", extra: 0 },
+  { id: "xl", label: "XL", extra: 80 },
+  { id: "xxl", label: "XXL", extra: 160 },
+] as const;
+export type DeskSizeId = (typeof DESK_SIZES)[number]["id"];
+export const getDeskSize = (id: string | undefined) => DESK_SIZES.find((s) => s.id === id) ?? DESK_SIZES[0];
+
+/** Tabletop length in cm (scene units are ~4 per cm; asset boxes carry an 80-unit shadow margin). */
+export const deskLengthCm = (desk: Desk) => Math.round((desk.scene.width - 80) / 4 / 5) * 5;
+
+/** The desk in a given length: wider drawing, slots and floor spots moved out with its ends. */
+export function sizedDesk(desk: Desk, sizeId: string | undefined): Desk {
+  const size = getDeskSize(sizeId);
+  if (size.extra === 0) return desk;
+  const h = size.extra / 2;
+  const { scene } = desk;
+  return {
+    ...desk,
+    scene: {
+      ...scene,
+      src: scene.src.replace(/\.svg$/, `-${size.id}.svg`),
+      x: scene.x - h,
+      width: scene.width + size.extra,
+      surface: {
+        y: scene.surface.y,
+        slots: {
+          left: scene.surface.slots.left - h,
+          center: scene.surface.slots.center,
+          right: scene.surface.slots.right + h,
+          edgeRight: scene.surface.slots.edgeRight + h,
+        },
+      },
+      floor: { y: scene.floor.y, spots: { under: scene.floor.spots.under - h, beside: scene.floor.spots.beside + h } },
+    },
+  };
+}
 
 export const CHAIRS: readonly Chair[] = [
   {
@@ -230,7 +279,7 @@ export const CHAIRS: readonly Chair[] = [
     name: "Cloud Bouclé Chair",
     detail: "Soft cream bouclé, oak legs",
     thumbnail: "/scene/chairs/boucle-chair.svg",
-    scene: { src: "/scene/chairs/boucle-chair.svg", x: 490, y: 322, width: 340, height: 472 },
+    scene: { src: "/scene/chairs/boucle-chair.svg", x: 600, y: 322, width: 340, height: 472 },
   },
   {
     id: "graphite-ergo-chair",
@@ -238,7 +287,7 @@ export const CHAIRS: readonly Chair[] = [
     name: "Graphite Ergo Chair",
     detail: "Mesh back, lumbar support",
     thumbnail: "/scene/chairs/ergo-chair.svg",
-    scene: { src: "/scene/chairs/ergo-chair.svg", x: 480, y: 273, width: 360, height: 516 },
+    scene: { src: "/scene/chairs/ergo-chair.svg", x: 590, y: 273, width: 360, height: 516 },
   },
   {
     id: "canggu-rattan-chair",
@@ -246,7 +295,7 @@ export const CHAIRS: readonly Chair[] = [
     name: "Canggu Rattan Chair",
     detail: "Teak frame, woven cane back",
     thumbnail: "/scene/chairs/rattan-chair.svg",
-    scene: { src: "/scene/chairs/rattan-chair.svg", x: 502, y: 318, width: 316, height: 476 },
+    scene: { src: "/scene/chairs/rattan-chair.svg", x: 612, y: 318, width: 316, height: 476 },
   },
 ];
 
@@ -267,6 +316,8 @@ const MONITOR_24 = screen("monitor-24", 276, 239, 138, 219);
 const MONITOR_24_LEFT = screen("monitor-24-left", 263, 239, 133, 219);
 const MONITOR_24_RIGHT = screen("monitor-24-right", 263, 239, 130, 219);
 const PC_TOWER = { id: "tower", src: "/scene/accessories/pc-tower.svg", width: 170, height: 236, anchor: { x: 90, y: 212 } };
+
+const SPEAKER = { src: "/scene/accessories/speaker.svg", width: 110, height: 134, anchor: { x: 51, y: 120 } };
 
 /*
  * Monitor arms: options are every mount × layout combination.
@@ -401,6 +452,128 @@ export const ACCESSORIES: readonly Accessory[] = [
     options: armOptions() as [AccessoryOption, ...AccessoryOption[]],
   },
   {
+    id: "keyboard",
+    category: "accessory",
+    group: "Input",
+    name: "Wireless Keyboard",
+    detail: "Low-profile, quiet keys",
+    thumbnail: "/scene/accessories/keyboard-full.svg",
+    optionsLabel: "Layout",
+    options: [
+      {
+        id: "full",
+        label: "Full-size",
+        fullName: "Wireless Keyboard, full-size",
+        layers: [
+          {
+            id: "keyboard",
+            src: "/scene/accessories/keyboard-full.svg",
+            width: 260,
+            height: 44,
+            anchor: { x: 130, y: 30 },
+            place: { on: "surface", slot: "center", dx: -100, dy: 5 },
+            z: 6,
+          },
+        ],
+      },
+      {
+        id: "compact",
+        label: "Compact",
+        fullName: "Wireless Keyboard, compact",
+        layers: [
+          {
+            id: "keyboard",
+            src: "/scene/accessories/keyboard-compact.svg",
+            width: 212,
+            height: 44,
+            anchor: { x: 106, y: 30 },
+            place: { on: "surface", slot: "center", dx: -100, dy: 5 },
+            z: 6,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "mouse",
+    category: "accessory",
+    group: "Input",
+    name: "Mouse or Trackpad",
+    detail: "Wireless, rechargeable",
+    thumbnail: "/scene/accessories/mouse.svg",
+    optionsLabel: "Type",
+    options: [
+      {
+        id: "mouse",
+        label: "Mouse",
+        fullName: "Wireless Mouse",
+        layers: [
+          {
+            id: "pointer",
+            src: "/scene/accessories/mouse.svg",
+            width: 70,
+            height: 43,
+            anchor: { x: 35, y: 29 },
+            place: { on: "surface", slot: "center", dx: 36, dy: 5 },
+            z: 6,
+          },
+        ],
+      },
+      {
+        id: "trackpad",
+        label: "Trackpad",
+        fullName: "Wireless Trackpad",
+        layers: [
+          {
+            id: "pointer",
+            src: "/scene/accessories/trackpad.svg",
+            width: 114,
+            height: 38,
+            anchor: { x: 57, y: 24 },
+            place: { on: "surface", slot: "center", dx: 48, dy: 5 },
+            z: 6,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "speakers",
+    category: "accessory",
+    group: "Audio",
+    name: "Desk Speakers",
+    detail: "Bookshelf pair or a soundbar",
+    thumbnail: "/scene/accessories/speaker.svg",
+    optionsLabel: "Style",
+    options: [
+      {
+        id: "pair",
+        label: "Pair",
+        fullName: "Bookshelf Speakers, pair",
+        layers: [
+          { id: "speaker-left", ...SPEAKER, place: { on: "surface", slot: "center", dx: -200, dy: 1 }, z: 3 },
+          { id: "speaker-right", ...SPEAKER, flip: true, place: { on: "surface", slot: "center", dx: 200, dy: 1 }, z: 3 },
+        ],
+      },
+      {
+        id: "soundbar",
+        label: "Soundbar",
+        fullName: "Soundbar",
+        layers: [
+          {
+            id: "soundbar",
+            src: "/scene/accessories/soundbar.svg",
+            width: 280,
+            height: 54,
+            anchor: { x: 140, y: 40 },
+            place: { on: "surface", slot: "center", dx: -40, dy: 2 },
+            z: 5,
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: "pc-tower",
     group: "Computer",
     category: "accessory",
@@ -504,7 +677,7 @@ export const getOption = (accessory: Accessory, optionId: string | undefined): A
 export const ALL_SCENE_ASSETS: readonly string[] = [
   ...new Set([
     SCENE.room,
-    ...DESKS.map((d) => d.scene.src),
+    ...DESKS.flatMap((d) => DESK_SIZES.map((size) => sizedDesk(d, size.id).scene.src)),
     ...CHAIRS.map((c) => c.scene.src),
     ...ACCESSORIES.flatMap((a) =>
       a.options.flatMap((o) => o.layers.flatMap((l) => (l.srcWhen ? [l.src, l.srcWhen.src] : [l.src]))),

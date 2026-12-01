@@ -157,6 +157,7 @@
   <path d="M74 604 L12 604 L14 596 L72 596 Z" fill="#000" opacity="0.06"/>
   <path d="M70 60 C74 220 66 380 80 604 L90 604 C76 380 82 220 76 60 Z" fill="#3A2A1A" opacity="0.08" filter="url(#blur4)"/>
 
+  <g transform="translate(0 -40)">
   <!-- ===== framed print with glass and cast shadow ===== -->
   <rect x="968" y="132" width="150" height="196" fill="#2A1C10" opacity="0.28" filter="url(#blur10)"/>
   <rect x="956" y="118" width="150" height="196" fill="url(#frameWood)"/>
@@ -168,6 +169,8 @@
   <path d="M978 292 L978 268 C1004 258 1030 266 1084 252 L1084 292 Z" fill="#5C7A66"/>
   <polygon points="962,124 1040,124 990,308 962,308" fill="#FFFFFF" opacity="0.10"/>
 
+  </g>
+  <g transform="translate(0 -62)">
   <!-- floating shelf -->
   <rect x="980" y="398" width="124" height="10" fill="#2A1C10" opacity="0.25" filter="url(#blur4)"/>
   <rect x="972" y="386" width="124" height="10" fill="#C29C70"/>
@@ -178,6 +181,8 @@
   <rect x="1020" y="346" width="10" height="40" rx="1.5" fill="#CDAE86"/>
   <path d="M1056 386 C1052 368 1058 358 1068 356 C1080 358 1084 370 1080 386 Z" fill="url(#ceramic)"/>
   <rect x="1086" y="380" width="22" height="8" fill="#2A1C10" opacity="0.12" filter="url(#blur4)"/>
+
+  </g>
 
   <!-- ===== skirting and floor ===== -->
   <rect x="-600" y="600" width="2400" height="20" fill="url(#skirting)"/>
