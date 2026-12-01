@@ -2,17 +2,21 @@
 
 An interactive workspace builder for [monis.rent](https://monis.rent), which rents office equipment in Bali. Pick a desk, a chair and accessories, see them together in one room, then review the exact setup before renting.
 
+Prepared for the reviewers at Desent. The sections below explain the approach, technology choices and priorities for further development.
+
 ## Approach
 
-I started from the one moment that matters: you pick something and see that exact item appear in the same room. So the room came first: one camera, one light source and one scale shared by every drawing, so a new desk or lamp simply drops into place. All behaviour is driven by data. The catalog says where each item stands, what it needs and what it doesn't fit with, and a single configuration object feeds the scene, the cards and the summary. That kept every new request (multiple screens, monitor arms, desk sizes, day and night) a matter of adding data rather than special cases. Each change was checked in a real browser with a scripted scenario at desktop and phone widths.
+I started with the core interaction: choosing an item should show that exact item in the room immediately. I built the room around a shared perspective, scale and daylight direction so that furniture and accessories form a consistent scene.
+
+The catalog defines placement, accessory options, dependencies and compatibility rules. A single configuration object drives the scene, product cards and setup summary. This keeps selection and rendering consistent, and lets new products reuse the existing placement and fit logic. Multiple monitors, monitor arms and desk sizes build on that foundation; day and night views add lighting layers to the same scene. The setup is saved in the browser so users can return to their selection. Browser verification covered the main interaction flow at desktop and mobile widths, as described below.
 
 ## Why these technologies
 
-- **Next.js, React and TypeScript** were the brief. Next.js deploys to Vercel as-is, and TypeScript keeps the catalog honest: a typo in a slot or an option fails the build.
-- **Tailwind CSS** keeps styling next to the markup, which suits a small component set.
-- **Hand-drawn SVG for the scene, instead of photos or 3D.** I could produce a complete, consistent set myself. The files are small and stay sharp at any size, and they can be lengthened, recoloured or given a night glow in code.
-- **Plain React state, no state library.** One reducer and `localStorage` are enough at this scale.
-- **Playwright scenario** catches regressions across many combinations faster than clicking through them.
+- **Next.js, React and TypeScript** were required by the brief. Next.js supports a standard Vercel deployment, React keeps the interface in sync with the configuration, and TypeScript checks catalog structures and placement definitions during development and builds.
+- **Tailwind CSS** keeps responsive styles close to the components, which suits this project's small component set.
+- **Hand-drawn SVG assets** let me create a complete scene with consistent perspective and lighting. They stay sharp at different sizes and support changes to desk length, colour and night lighting without a 3D rendering pipeline.
+- **React's built-in state tools** are sufficient for this scope. A reducer handles configuration changes, while `localStorage` preserves the setup, active category and day/night preference between visits.
+- **Playwright** was used for browser verification across desktop and mobile viewports. These checks cover interactions and visual behaviour; a committed test suite and CI automation remain future work.
 
 ## Run it
 
@@ -32,7 +36,7 @@ Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4 and React 19. No 
 The room is a layered 2D illustration. Every asset is a hand-drawn SVG in `public/scene/` and uses **the room's own coordinate system** (1200 × 800 units, where 1 asset unit = 1 scene unit). This keeps one camera, one scale and one light source (the window on the left) across every item. Furniture is seen from behind the chair, so the chair naturally overlaps the front edge of the desk.
 
 - **Desks** store their box in the scene plus a `surface` anchor: the tabletop height and the x position of three slots (`left`, `center`, `right`). The three desks have different heights and widths.
-- **Accessories** store which slot they use and the point in their own drawing that touches the table (`anchor`). `placeAccessory()` maps that point onto the current desk's slot. When you change desks, the monitor, lamp and plant glide to the new tabletop.
+- **Accessories** define placement for each drawing layer and an `anchor` point. `buildScene()` positions those layers on the current desk, on the floor or on another accessory's mount. When you change desks, tabletop accessories move to the new surface.
 - **Chairs** are drawn so their feet sit on the same floor line, which keeps the floor consistent when you swap chairs.
 - **Framing.** The room drawing is larger than the furnished area (2400 × 1400 units). The stage is a CSS size container. The room scales so a framing box (`SCENE.framing`) always fits, and the rest of the room fills the space like a cropped photo. A wide box is used on large stages, and a tighter one on phones and in the summary, so the furniture appears about 1.5× larger there. This is pure CSS with container units: no measuring and no resize listeners.
 - Layer order lives in the data (`LAYER_Z` plus a per-accessory `z`).
@@ -50,7 +54,7 @@ SVG was chosen over photos or 3D because I could actually produce a complete, co
 
 ### State
 
-`useWorkspaceConfig` (`src/lib/workspace-config.ts`) holds the only configuration: `{ deskId, chairId, accessoryIds }`. A reducer guarantees there is always exactly one desk and one chair, and that accessories toggle independently. `resolveConfig()` turns those ids into catalog items. The scene, the cards and the summary all read from this one object. The summary is a modal over the builder, not a separate route, so going back never loses your selection.
+`useWorkspaceConfig` (`src/lib/workspace-config.ts`) holds the configuration: `{ deskId, deskSize, chairId, accessoryIds, accessoryOptions }`. A reducer handles desk and chair selection (including "None"), desk size, accessory toggles and option choices, while keeping accessory dependencies consistent. `resolveConfig()` turns the stored choices into catalog items and selects compatible options for the current setup. The scene, cards and summary all read from this configuration. The summary is a modal over the builder, so closing it preserves the selection. The configuration is also saved to `localStorage` and restored on the next visit.
 
 ### Accessory options
 
@@ -212,8 +216,8 @@ All 9 desk × chair combinations with every accessory were reviewed visually. `n
 
 ## With more time
 
-- **Real product imagery.** Real photos or 3D renders of monis.rent's own furniture on one matched camera. The anchor system already supports this.
-- **Shareable setups.** Encode the setup in the URL so it can be shared, and make the summary a real page.
-- **Rental data.** Real data per item (dimensions, price, availability, rental period) and a handoff to the actual booking flow.
-- **Tests in CI.** Unit tests for the fit rules and scene placement, with the browser scenario running on every push.
-- **Wider compatibility.** More of the rules that already exist for arms and desk lengths, applied to everything: weight limits, cable reach, power sockets.
+- **Real product imagery.** Replace the illustrative assets with photos or 3D renders of monis.rent's furniture, produced with matching perspective, scale and lighting. The existing anchor system provides a basis for positioning them.
+- **Shareable setups.** Browser persistence already restores a setup on the same device. Next, encode the configuration in a URL so users can share it, and give the summary its own page.
+- **Rental data and booking.** Connect item dimensions, pricing, availability and rental periods to real inventory, then pass the selected setup into the booking flow.
+- **Automated tests in CI.** Add unit tests for compatibility rules, configuration restoration and scene placement. Commit repeatable Playwright scenarios and run them on every push.
+- **Broader compatibility rules.** Extend the existing monitor-arm and desk-length checks to cover equipment weight, cable reach and power requirements, using verified product specifications.
