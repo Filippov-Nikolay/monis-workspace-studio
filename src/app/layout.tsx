@@ -24,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // The guard script may set data-restoring on <html> before React hydrates.
     <html lang="en" className={`${sans.variable} ${display.variable} antialiased`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.dataset.loading="1";setTimeout(function(){delete document.documentElement.dataset.loading},8000)' }} />
         <script dangerouslySetInnerHTML={{ __html: RESTORE_GUARD_SCRIPT }} />
       </head>
       <body>{children}</body>

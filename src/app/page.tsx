@@ -2,7 +2,7 @@ import { WorkspaceStudio } from "@/components/WorkspaceStudio";
 
 export default function Home() {
   return (
-    <div className="flex min-h-dvh flex-col lg:h-dvh lg:min-h-[680px]">
+    <div id="workspace-content" className="flex min-h-dvh flex-col lg:h-dvh lg:min-h-[680px]">
       <header className="mx-auto flex h-12 w-full max-w-[1680px] shrink-0 items-center justify-between px-4 lg:h-16 lg:px-6">
         <h1 className="flex items-baseline gap-2.5">
           <span className="font-display text-[22px] font-semibold leading-none tracking-tight text-accent lg:text-[26px]">

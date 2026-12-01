@@ -8,6 +8,7 @@ import { CategoryTabs, tabId } from "./CategoryTabs";
 import { ProductPicker } from "./ProductPicker";
 import { SetupSummary } from "./SetupSummary";
 import { WorkspacePreview } from "./WorkspacePreview";
+import { StudioPreloader } from "./StudioPreloader";
 import { ArrowRightIcon, CheckIcon, MoonIcon, SunIcon } from "./icons";
 
 const PANEL_ID = "product-panel";
@@ -153,6 +154,7 @@ export function WorkspaceStudio() {
 
   return (
     <>
+      <StudioPreloader ready={restored} />
       <main className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] overflow-x-clip max-w-[1680px] flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(420px,460px)] lg:gap-5 lg:px-5 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_520px]">
         {/* Scene: sticky on phones so every tap below stays visible above. */}
         <section aria-label="Workspace preview" className="sticky top-0 z-20 lg:static lg:min-h-0">
