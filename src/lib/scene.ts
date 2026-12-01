@@ -5,6 +5,7 @@ import {
   LAYER_Z,
   type AccessoryLayer,
   type Desk,
+  type FloorSpot,
   type SurfaceSlot,
 } from "./catalog";
 import type { ResolvedWorkspace } from "./workspace-config";
@@ -41,7 +42,7 @@ export const LAYER_ORDER: readonly string[] = [
 /** Anchor/mount x inside an asset, mirrored when the asset is flipped. */
 const pointX = (layer: AccessoryLayer, x: number) => (layer.flip ? layer.width - x : x);
 
-function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<SurfaceSlot>) {
+function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<SurfaceSlot | FloorSpot>) {
   // (only called with a desk: without one, accessories are not resolved at all)
   const { place } = layer;
   let x = 0;
@@ -51,7 +52,8 @@ function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<Su
     x = desk.scene.surface.slots[place.slot] + (place.dx ?? 0) + (yields ? place.yieldTo!.dx : 0);
     y = desk.scene.surface.y + (place.dy ?? 0);
   } else if (place.on === "floor") {
-    x = desk.scene.floor.spots[place.spot] + (place.dx ?? 0);
+    const yields = place.yieldTo && occupied.has(place.yieldTo.spot);
+    x = desk.scene.floor.spots[place.spot] + (place.dx ?? 0) + (yields ? place.yieldTo!.dx : 0);
     y = desk.scene.floor.y;
   }
   return { x: x - pointX(layer, layer.anchor.x), y: y - layer.anchor.y };
@@ -89,11 +91,14 @@ export function buildScene({ desk, deskSize, chair, accessories }: ResolvedWorks
   const standing = active
     .filter(({ layer }) => layer.place.on !== "mount")
     .map(({ accessoryId, layer }) => {
-      // Slots taken by *other* accessories decide whether this one steps aside.
-      const occupied = new Set(
-        active.flatMap((a) =>
-          a.accessoryId !== accessoryId && a.layer.place.on === "surface" ? [a.layer.place.slot] : [],
-        ),
+      // Slots and floor spots taken by *other* accessories decide whether this one steps aside.
+      const occupied = new Set<SurfaceSlot | FloorSpot>(
+        active.flatMap((a) => {
+          if (a.accessoryId === accessoryId) return [];
+          if (a.layer.place.on === "surface") return [a.layer.place.slot];
+          if (a.layer.place.on === "floor") return [a.layer.place.spot];
+          return [];
+        }),
       );
       return toSceneLayer(accessoryId, layer, placeOnDesk(layer, desk!, occupied));
     });

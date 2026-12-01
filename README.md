@@ -123,6 +123,11 @@ The architect lamp has one natural pose with its shade aimed at the keyboard. Wi
 
 The RGB Orb Lamp comes in five colours, chosen with swatches. It takes the back-left corner, and steps aside (`yieldTo`) when the desk lamp stands there.
 
+The RGB Floor Light is a slim light tube that stands on the floor at the left or right end of the desk. Each desk defines `leftEnd` / `rightEnd` spots, which move with its length.
+
+- Side and colour are two independent facets, shown as two chip rows (`facetPicker: "chips"`), not the grouped dropdown that monitor arms use.
+- On the right, the light steps past a PC standing beside the desk: `yieldTo` also works for floor spots.
+
 ### Navigating the panel
 
 Each category has a "None" choice: no desk, no chair, or no accessories. Without a desk, accessories show that they need one, and an empty setup can't be rented.

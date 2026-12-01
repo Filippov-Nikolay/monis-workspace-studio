@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Product } from "@/lib/catalog";
 import { previewChoices, type ResolvedWorkspace, type WorkspaceConfig } from "@/lib/workspace-config";
 import { DeskSizePicker, deskLengthsLabel } from "./DeskSizePicker";
+import { FacetChips } from "./FacetChips";
 import { OptionChips } from "./OptionChips";
 import { OptionSelect } from "./OptionSelect";
 import { ProductCard } from "./ProductCard";
@@ -83,7 +84,14 @@ export function ProductPicker({
         const reasons = [...new Set(choices.map((c) => c.reason))];
         unavailable = `Doesn't fit this setup: ${reasons.join("; ")}.`;
       } else if (entry && choices.length > 1) {
-        extra = item.facets ? (
+        extra = item.facets && item.facetPicker === "chips" ? (
+          <FacetChips
+            item={item}
+            choices={choices}
+            value={entry.option.id}
+            onChange={(optionId) => onAccessoryOption(item.id, optionId)}
+          />
+        ) : item.facets ? (
           <OptionSelect
             item={item}
             choices={choices}

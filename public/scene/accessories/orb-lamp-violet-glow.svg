@@ -18,7 +18,7 @@
       <stop offset="1" stop-color="#4E321E"/>
     </linearGradient>
   </defs>
-  <circle cx="40" cy="74" r="120" fill="url(#halo)" opacity="0.55" filter="url(#b14)"/>
-  <ellipse cx="44" cy="118" rx="96" ry="14" fill="#A487FF" opacity="0.6" filter="url(#b4)"/>
+  <circle cx="40" cy="74" r="78" fill="url(#halo)" opacity="0.5" filter="url(#b14)"/>
+  <ellipse cx="46" cy="117" rx="52" ry="7" fill="#A487FF" opacity="0.55" filter="url(#b4)"/>
   <circle cx="40" cy="74" r="30" fill="#DFD5FF" filter="url(#b2)"/>
 </svg>

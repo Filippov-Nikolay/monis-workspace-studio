@@ -44,7 +44,8 @@ export type Category = "desk" | "chair" | "accessory";
 /** Named spots on a tabletop; each desk gives their x. */
 export type SurfaceSlot = "left" | "center" | "right" | "edgeRight";
 /** Named spots on the floor around a desk; each desk gives their x. */
-export type FloorSpot = "under" | "beside";
+/** Floor spots: under the desk, beside it (right, for a PC), and just past its left / right end. */
+export type FloorSpot = "under" | "beside" | "leftEnd" | "rightEnd";
 /** Ways a monitor arm can be fixed to a desk. */
 export type MountType = "clamp" | "grommet";
 
@@ -107,7 +108,13 @@ export type LayerPlacement =
       /** Step aside when another active item occupies `slot` (e.g. the plant makes room for a PC). */
       yieldTo?: { slot: SurfaceSlot; dx: number };
     }
-  | { on: "floor"; spot: FloorSpot; dx?: number }
+  | {
+      on: "floor";
+      spot: FloorSpot;
+      dx?: number;
+      /** Step aside when another active item stands on `spot` (a floor light moves past a PC). */
+      yieldTo?: { spot: FloorSpot; dx: number };
+    }
   /** Clipped onto another accessory's layer (a light bar on a given screen). */
   | { on: "mount"; target: { accessory: string; layer: string } };
 
@@ -169,7 +176,7 @@ export interface AccessoryOption {
 export interface Facet {
   id: string;
   label: string;
-  values: readonly { id: string; label: string; hint: string }[];
+  values: readonly { id: string; label: string; hint: string; swatch?: string }[];
 }
 
 export interface Accessory extends BaseProduct {
@@ -185,6 +192,8 @@ export interface Accessory extends BaseProduct {
    * choice row per facet instead of a single row of options.
    */
   facets?: readonly Facet[];
+  /** How facets are chosen: a grouped dropdown (many combinations) or one chip row per facet. */
+  facetPicker?: "select" | "chips";
 }
 
 export type Product = Desk | Chair | Accessory;
@@ -206,7 +215,7 @@ export const DESKS: readonly Desk[] = [
       width: 700,
       height: 342,
       surface: { y: 387, slots: { left: 344, center: 600, right: 846, edgeRight: 856 } },
-      floor: { y: 690, spots: { under: 420, beside: 962 } },
+      floor: { y: 690, spots: { under: 420, beside: 962, leftEnd: 252, rightEnd: 948 } },
     },
   },
   {
@@ -225,7 +234,7 @@ export const DESKS: readonly Desk[] = [
       width: 740,
       height: 354,
       surface: { y: 379, slots: { left: 330, center: 600, right: 866, edgeRight: 876 } },
-      floor: { y: 690, spots: { under: 452, beside: 984 } },
+      floor: { y: 690, spots: { under: 452, beside: 984, leftEnd: 232, rightEnd: 968 } },
     },
   },
   {
@@ -245,7 +254,7 @@ export const DESKS: readonly Desk[] = [
       width: 660,
       height: 330,
       surface: { y: 399, slots: { left: 362, center: 600, right: 830, edgeRight: 836 } },
-      floor: { y: 690, spots: { under: 426, beside: 944 } },
+      floor: { y: 690, spots: { under: 426, beside: 944, leftEnd: 272, rightEnd: 928 } },
     },
   },
 ];
@@ -301,7 +310,15 @@ export function sizedDesk(desk: Desk, sizeId: string | undefined): Desk {
           edgeRight: scene.surface.slots.edgeRight + h,
         },
       },
-      floor: { y: scene.floor.y, spots: { under: scene.floor.spots.under - h, beside: scene.floor.spots.beside + h } },
+      floor: {
+        y: scene.floor.y,
+        spots: {
+          under: scene.floor.spots.under - h,
+          beside: scene.floor.spots.beside + h,
+          leftEnd: scene.floor.spots.leftEnd - h,
+          rightEnd: scene.floor.spots.rightEnd + h,
+        },
+      },
     },
   };
 }
@@ -417,6 +434,15 @@ const lightBarOn = (screen: string): AccessoryLayer => ({
   place: { on: "mount", target: { accessory: "monitors", layer: screen } },
   z: 3,
 });
+
+/** Colours of the RGB lights: id, label, swatch. */
+const LIGHT_COLOURS = [
+  ["warm", "Warm", "#FFC77A"],
+  ["teal", "Teal", "#3FD6CC"],
+  ["violet", "Violet", "#A487FF"],
+  ["coral", "Coral", "#FF7F6E"],
+  ["lime", "Lime", "#A8E36C"],
+] as const;
 
 export const ACCESSORIES: readonly Accessory[] = [
   {
@@ -682,15 +708,7 @@ export const ACCESSORIES: readonly Accessory[] = [
     detail: "Frosted glass, pick a colour",
     thumbnail: "/scene/accessories/orb-lamp-thumb.svg",
     optionsLabel: "Colour",
-    options: (
-      [
-        ["warm", "Warm", "#FFC77A"],
-        ["teal", "Teal", "#3FD6CC"],
-        ["violet", "Violet", "#A487FF"],
-        ["coral", "Coral", "#FF7F6E"],
-        ["lime", "Lime", "#A8E36C"],
-      ] as const
-    ).map(([id, label, swatch]) => ({
+    options: LIGHT_COLOURS.map(([id, label, swatch]) => ({
       id,
       label,
       swatch,
@@ -709,6 +727,49 @@ export const ACCESSORIES: readonly Accessory[] = [
         },
       ],
     })) as unknown as readonly [AccessoryOption, ...AccessoryOption[]],
+  },
+  {
+    id: "floor-light",
+    group: "Extras",
+    category: "accessory",
+    name: "RGB Floor Light",
+    detail: "Slim light tube, left or right",
+    thumbnail: "/scene/accessories/floor-light-thumb.svg",
+    facetPicker: "chips",
+    facets: [
+      {
+        id: "side",
+        label: "Side",
+        values: [
+          { id: "left", label: "Left", hint: "Left of the desk" },
+          { id: "right", label: "Right", hint: "Right of the desk" },
+        ],
+      },
+      { id: "colour", label: "Colour", values: LIGHT_COLOURS.map(([id, label, swatch]) => ({ id, label, hint: label, swatch })) },
+    ],
+    options: (["left", "right"] as const).flatMap((side) =>
+      LIGHT_COLOURS.map(([colour, label]) => ({
+        id: `${side}-${colour}`,
+        label: `${side === "left" ? "Left" : "Right"} · ${label}`,
+        fullName: `RGB Floor Light, ${label.toLowerCase()}, ${side} of the desk`,
+        facets: { side, colour },
+        layers: [
+          {
+            id: "floor-light",
+            src: `/scene/accessories/floor-light-${colour}.svg`,
+            glow: `/scene/accessories/floor-light-${colour}-glow.svg`,
+            width: 300,
+            height: 580,
+            anchor: { x: 150, y: 540 },
+            place:
+              side === "left"
+                ? { on: "floor" as const, spot: "leftEnd" as const }
+                : { on: "floor" as const, spot: "rightEnd" as const, yieldTo: { spot: "beside" as const, dx: 100 } },
+            z: 1,
+          },
+        ],
+      })),
+    ) as unknown as readonly [AccessoryOption, ...AccessoryOption[]],
   },
   {
     id: "pothos-plant",

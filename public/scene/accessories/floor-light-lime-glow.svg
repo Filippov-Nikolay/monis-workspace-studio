@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-150 -60 300 580" width="300" height="580">
+  <!-- Night glow for floor-light-lime.svg (same canvas; blended with "screen"). -->
+  <defs>
+    <filter id="b2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b6" x="-80%" y="-20%" width="260%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="b24" x="-60%" y="-30%" width="220%" height="160%"><feGaussianBlur stdDeviation="24"/></filter>
+    <linearGradient id="tube" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C6ED9F"/>
+      <stop offset="0.35" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#B9E989"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5A5C62"/>
+      <stop offset="1" stop-color="#1E1F22"/>
+    </linearGradient>
+    <radialGradient id="wash" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#A8E36C" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#A8E36C" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="0" cy="230" rx="120" ry="260" fill="url(#wash)" opacity="0.6" filter="url(#b24)"/>
+  <ellipse cx="0" cy="480" rx="110" ry="16" fill="#A8E36C" opacity="0.55" filter="url(#b6)"/>
+  <rect x="-10" y="10" width="20" height="442" rx="10" fill="#D8F2BD" filter="url(#b6)"/>
+  <rect x="-6" y="12" width="12" height="438" rx="6" fill="#EEF9E2"/>
+</svg>
