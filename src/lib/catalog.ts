@@ -26,7 +26,7 @@ export const SCENE = {
    */
   framing: {
     wide: { x: 0, y: 40, width: 1200, height: 760 },
-    compact: { x: 240, y: 140, width: 760, height: 660 },
+    compact: { x: 232, y: 140, width: 800, height: 660 },
   },
 } as const;
 
@@ -112,8 +112,11 @@ export type LayerPlacement =
       on: "floor";
       spot: FloorSpot;
       dx?: number;
-      /** Step aside when another active item stands on `spot` (a floor light moves past a PC). */
-      yieldTo?: { spot: FloorSpot; dx: number };
+      /**
+       * Step aside when another active item stands on `spot`: dx sideways, dy further
+       * back (−) — a floor light tucks in behind a PC standing beside the desk.
+       */
+      yieldTo?: { spot: FloorSpot; dx: number; dy?: number };
     }
   /** Clipped onto another accessory's layer (a light bar on a given screen). */
   | { on: "mount"; target: { accessory: string; layer: string } };
@@ -166,7 +169,14 @@ export interface AccessoryOption {
   /** Screens this option puts on the desk (monitors). */
   screens?: number;
   /** Compatibility: what the desk must offer and how many screens one piece may carry. */
-  fits?: { mount?: MountType; maxPerArm?: number };
+  fits?: {
+    mount?: MountType;
+    maxPerArm?: number;
+    /** Only fits with at most this many screens on the desk (no room beside more). */
+    maxScreens?: number;
+    /** Reason shown when maxScreens is exceeded. */
+    screensNote?: string;
+  };
   /** Position on each facet of the accessory, e.g. { mount: "clamp", arms: "each" }. */
   facets?: Readonly<Record<string, string>>;
   layers: readonly AccessoryLayer[];
@@ -352,6 +362,8 @@ export const CHAIRS: readonly Chair[] = [
 
 /* Shared drawings, reused by several options. Every screen has a stand-less twin for arms. */
 const ARM = "monitor-arm";
+/** How far screens step left when a PC stands on the desk's right edge. */
+const PC_ROOM = { slot: "edgeRight" as const, dx: -48 };
 const screen = (file: string, width: number, height: number, x: number, y: number) => ({
   src: `/scene/accessories/${file}.svg`,
   srcWhen: { accessory: ARM, src: `/scene/accessories/${file}-arm.svg` },
@@ -414,7 +426,8 @@ const armOptions = (): AccessoryOption[] =>
           width: 500,
           height: 240,
           anchor: { x: 250, y: 220 },
-          place: { on: "surface" as const, slot: "center" as const, dx },
+          // Arms for two screens follow the pair when it steps aside for a PC.
+          place: { on: "surface" as const, slot: "center" as const, dx, ...(Number(screens) === 2 ? { yieldTo: PC_ROOM } : {}) },
           z: 0,
           screens: Number(screens),
           holds,
@@ -467,8 +480,9 @@ export const ACCESSORIES: readonly Accessory[] = [
         fullName: "2 × 24-inch 4K Monitors",
         screens: 2,
         layers: [
-          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -104 }, z: 1 },
-          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 104 }, z: 1 },
+          // A PC standing on the desk (edgeRight) makes the pair step left, so neither is covered.
+          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -104, yieldTo: PC_ROOM }, z: 1 },
+          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 104, yieldTo: PC_ROOM }, z: 1 },
         ],
       },
       {
@@ -667,6 +681,8 @@ export const ACCESSORIES: readonly Accessory[] = [
         id: "on-desk",
         label: "On desk",
         fullName: "Workstation PC, on the desk",
+        // Three screens take the whole desk top: there is no room for a tower beside them.
+        fits: { maxScreens: 2, screensNote: "no room beside three screens" },
         layers: [{ ...PC_TOWER, place: { on: "surface", slot: "edgeRight" }, z: 2 }],
       },
     ],
@@ -764,8 +780,10 @@ export const ACCESSORIES: readonly Accessory[] = [
             place:
               side === "left"
                 ? { on: "floor" as const, spot: "leftEnd" as const }
-                : { on: "floor" as const, spot: "rightEnd" as const, yieldTo: { spot: "beside" as const, dx: 100 } },
-            z: 1,
+                : // Behind a PC standing beside the desk: base hidden, tube rising above it.
+                  { on: "floor" as const, spot: "rightEnd" as const, yieldTo: { spot: "beside" as const, dx: 24, dy: -14 } },
+            // Drawn under other floor items so a PC in front covers it.
+            z: -1,
           },
         ],
       })),

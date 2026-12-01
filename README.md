@@ -116,6 +116,7 @@ At night:
 - every drawing is dimmed neutrally with a CSS filter. A hue shift would turn plants purple, so the cool night tone comes from `room-night.svg` instead, which also swaps the sunlit window for a night sky;
 - each light source has a glow drawing on its own canvas (`AccessoryLayer.glow`): lamp, screens, light bar, PC and RGB orb. The glow sits right on top of its item with a `screen` blend, so a chair in front still covers it;
 - the moon and moonlight come from `room-night-glow.svg`.
+- the desk and chair get a soft, cool rim on the window side (`rim` layers), so their silhouettes stay readable against the dark wall.
 
 ### Lamps
 
@@ -126,7 +127,13 @@ The RGB Orb Lamp comes in five colours, chosen with swatches. It takes the back-
 The RGB Floor Light is a slim light tube that stands on the floor at the left or right end of the desk. Each desk defines `leftEnd` / `rightEnd` spots, which move with its length.
 
 - Side and colour are two independent facets, shown as two chip rows (`facetPicker: "chips"`), not the grouped dropdown that monitor arms use.
-- On the right, the light steps past a PC standing beside the desk: `yieldTo` also works for floor spots.
+- On the right, the light tucks in behind a PC standing beside the desk: `yieldTo` also works for floor spots, with an offset towards the back.
+
+### Room for a PC on the desk
+
+A PC standing on the desk takes its right edge. With two screens, the pair steps left (`yieldTo` on the screen and arm layers), so the PC covers neither of them.
+
+Three screens fill the whole top. There, "On desk" is unavailable (`fits.maxScreens`), and the PC falls back to standing under the desk. The choice is remembered for when two screens come back.
 
 ### Navigating the panel
 

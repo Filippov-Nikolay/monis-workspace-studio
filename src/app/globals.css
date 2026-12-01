@@ -150,6 +150,13 @@ html:has(dialog[open]) {
 .scene-stage[data-night] {
   background-color: #2a2b33;
 }
+/* Desk and chair: a little lighter than the room, with a cool rim on the window
+   side and a faint halo, so their silhouettes read against the night wall. */
+[data-night] .night-dim.night-rim {
+  filter: brightness(0.6) saturate(0.75) drop-shadow(-1px -0.5px 0 rgb(176 198 240 / 0.42))
+    drop-shadow(0 0 5px rgb(150 175 225 / 0.22));
+}
+
 .night-fade,
 .night-glow {
   transition: opacity 600ms ease;

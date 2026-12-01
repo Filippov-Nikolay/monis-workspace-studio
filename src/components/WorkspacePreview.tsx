@@ -71,7 +71,7 @@ function Layer({
         src={layer.src}
         alt=""
         draggable={false}
-        className={`night-dim h-full w-full select-none ${layer.flip ? "-scale-x-100" : ""}`}
+        className={`night-dim h-full w-full select-none ${layer.rim ? "night-rim" : ""} ${layer.flip ? "-scale-x-100" : ""}`}
       />
       {/* Its own light: sits right on top of the item, so whatever stands in front
           of it (the chair) still covers it. Kept mounted so it can fade. */}

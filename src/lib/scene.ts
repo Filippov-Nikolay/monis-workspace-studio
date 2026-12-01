@@ -21,6 +21,8 @@ export interface SceneLayer {
   height: number;
   z: number;
   flip?: boolean;
+  /** Gets a soft moonlit rim at night so its silhouette reads against the dark wall. */
+  rim?: boolean;
   /** Night light drawn on the same canvas (see AccessoryLayer.glow). */
   glow?: string;
   /** Glides to a new position (accessories follow the tabletop when the desk changes). */
@@ -54,7 +56,7 @@ function placeOnDesk(layer: AccessoryLayer, desk: Desk, occupied: ReadonlySet<Su
   } else if (place.on === "floor") {
     const yields = place.yieldTo && occupied.has(place.yieldTo.spot);
     x = desk.scene.floor.spots[place.spot] + (place.dx ?? 0) + (yields ? place.yieldTo!.dx : 0);
-    y = desk.scene.floor.y;
+    y = desk.scene.floor.y + (yields ? (place.yieldTo!.dy ?? 0) : 0);
   }
   return { x: x - pointX(layer, layer.anchor.x), y: y - layer.anchor.y };
 }
@@ -120,8 +122,8 @@ export function buildScene({ desk, deskSize, chair, accessories }: ResolvedWorks
 
   return {
     // Keyed by size too, so a longer desk crossfades in instead of jumping.
-    desk: desk ? ({ id: `desk:${desk.id}:${deskSize.id}`, ...desk.scene, z: LAYER_Z.desk } satisfies SceneLayer) : null,
-    chair: chair ? ({ id: `chair:${chair.id}`, ...chair.scene, z: LAYER_Z.chair } satisfies SceneLayer) : null,
+    desk: desk ? ({ id: `desk:${desk.id}:${deskSize.id}`, ...desk.scene, z: LAYER_Z.desk, rim: true } satisfies SceneLayer) : null,
+    chair: chair ? ({ id: `chair:${chair.id}`, ...chair.scene, z: LAYER_Z.chair, rim: true } satisfies SceneLayer) : null,
     accessories: [...standing, ...mounted],
   };
 }

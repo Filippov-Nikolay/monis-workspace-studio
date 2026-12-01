@@ -137,7 +137,9 @@ function visibleLayers(option: AccessoryOption, resolved: readonly ResolvedAcces
 function misfit(option: AccessoryOption, desk: Desk | null, resolved: readonly ResolvedAccessory[]): string | null {
   // Everything stands on, under or next to the desk (or on something that does).
   if (!desk) return "needs a desk";
-  const { mount, maxPerArm } = option.fits ?? {};
+  const { mount, maxPerArm, maxScreens, screensNote } = option.fits ?? {};
+  if (maxScreens !== undefined && screenCount(resolved) > maxScreens)
+    return screensNote ?? `fits up to ${maxScreens} screens`;
   if (mount && !desk.mounts.includes(mount)) return `${desk.name} has no ${MOUNT_NEEDS[mount].replace(/^a /, "")}`;
   if (maxPerArm !== undefined) {
     const heaviest = Math.max(0, ...visibleLayers(option, resolved).map((l) => l.holds ?? 0));
