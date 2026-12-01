@@ -625,7 +625,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: "brass-desk-lamp",
-    group: "Desk extras",
+    group: "Extras",
     category: "accessory",
     name: "Architect Desk Lamp",
     detail: "Brass arms, warm light",
@@ -651,7 +651,7 @@ export const ACCESSORIES: readonly Accessory[] = [
   },
   {
     id: "pothos-plant",
-    group: "Desk extras",
+    group: "Extras",
     category: "accessory",
     name: "Pothos Desk Plant",
     detail: "Ceramic pot, easy care",

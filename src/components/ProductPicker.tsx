@@ -236,6 +236,18 @@ function Sections({
     }
   };
 
+  // Fade the bar's right edge only when the chips actually run past it.
+  const [overflowing, setOverflowing] = useState(false);
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const check = () => setOverflowing(nav.scrollWidth > nav.clientWidth + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [groupsKey]);
+
   // Index of each section's first card (for the staggered entrance).
   const starts = groups.map((_, i) => groups.slice(0, i).reduce((n, g) => n + countOf(g), 0));
   return (
@@ -243,21 +255,22 @@ function Sections({
       <nav
         ref={navRef}
         aria-label="Jump to section"
-        className="jump-bar card-in -mt-1 flex gap-1.5 overflow-x-auto lg:sticky lg:-top-1 lg:z-10 lg:-mx-3 lg:-mt-2 lg:border-b lg:border-line/70 lg:bg-surface lg:px-3 lg:pb-2.5 lg:pt-2"
+        data-overflowing={overflowing || undefined}
+        // Vertical padding leaves room for the chips' focus ring (the bar clips overflow).
+        className="jump-bar card-in -mt-1 flex gap-1.5 overflow-x-auto py-1 lg:sticky lg:-top-1 lg:z-10 lg:-mx-3 lg:-mt-2 lg:border-b lg:border-line/70 lg:bg-surface lg:px-3 lg:pb-2 lg:pt-1.5"
       >
         {groups.map((group) => {
           const added = addedOf(group);
           const isCurrent = group === current;
           return (
-            <a
+            <button
               key={group}
-              href={`#${sectionId(category, group)}`}
+              type="button"
+              aria-controls={sectionId(category, group)}
               aria-current={isCurrent ? "true" : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                jumpTo(group, e.timeStamp);
-              }}
-              className={`inline-flex h-8 shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors duration-200 ${
+              onClick={(e) => jumpTo(group, e.timeStamp)}
+              // A slim ring hugging the pill, keyboard only (buttons don't show it on mouse clicks).
+              className={`inline-flex h-8 shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 ${
                 isCurrent ? "bg-ink text-white" : "bg-tile text-ink-muted hover:bg-green-soft hover:text-green"
               }`}
             >
@@ -270,7 +283,7 @@ function Sections({
                   {added}
                 </span>
               )}
-            </a>
+            </button>
           );
         })}
       </nav>

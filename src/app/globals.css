@@ -158,6 +158,8 @@ html:has(dialog[open]) {
    with a soft fade at the right edge when chips run past it. */
 .jump-bar {
   scrollbar-width: none;
+}
+.jump-bar[data-overflowing] {
   mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 .jump-bar::-webkit-scrollbar {
