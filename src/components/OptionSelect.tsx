@@ -28,6 +28,9 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
   const buttonRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<CSSProperties>({});
+  // Phones get a bottom sheet instead of a dropdown: the sticky scene covers the
+  // top of the screen, so a list anchored to the button has nowhere good to go.
+  const [sheet, setSheet] = useState(false);
 
   // The list is portalled to <body> with fixed positioning, so neither the
   // scrolling panel nor the cards below can clip or cover it. It opens upwards
@@ -35,6 +38,12 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
   useLayoutEffect(() => {
     if (!open) return;
     const update = () => {
+      if (window.matchMedia("(max-width: 639px)").matches) {
+        setSheet(true);
+        setPlace({ position: "fixed", left: 8, right: 8, bottom: "max(8px, env(safe-area-inset-bottom))", maxHeight: "70svh" });
+        return;
+      }
+      setSheet(false);
       const r = buttonRef.current?.getBoundingClientRect();
       if (!r) return;
       const below = window.innerHeight - r.bottom - 12;
@@ -68,9 +77,15 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open]);
 
-  // Keep the highlighted option in view while moving with the keyboard.
+  // Keep the highlighted option in view while moving with the keyboard. Only the
+  // list scrolls — scrollIntoView would also scroll the page and shift the anchor.
   useEffect(() => {
-    if (open) listRef.current?.querySelector(`[data-value="${activeId}"]`)?.scrollIntoView({ block: "nearest" });
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>(`[data-value="${activeId}"]`);
+    if (!open || !list || !el) return;
+    if (el.offsetTop < list.scrollTop + 8) list.scrollTop = el.offsetTop - 8;
+    else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight - 8)
+      list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight + 8;
   }, [open, activeId]);
 
   if (!groupFacet || !entryFacet) return null;
@@ -184,6 +199,10 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
         </svg>
       </button>
 
+      {open && sheet && createPortal(
+        <div aria-hidden="true" className="sheet-backdrop fixed inset-0 z-[99] bg-ink/30" onClick={() => setOpen(false)} />,
+        document.body,
+      )}
       {open && createPortal(
         <div
           ref={listRef}
@@ -191,8 +210,20 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
           role="listbox"
           aria-labelledby={labelId}
           style={place}
-          className="dropdown-in z-[100] overflow-y-auto overscroll-contain rounded-2xl bg-surface p-1.5 shadow-[0_24px_48px_-20px_rgba(40,30,20,0.45),0_2px_6px_rgba(40,30,20,0.08)] ring-1 ring-line"
+          className={`z-[100] overflow-y-auto overscroll-contain bg-surface p-1.5 ring-1 ring-line ${
+            sheet
+              ? "sheet-in rounded-3xl p-2 shadow-[0_-12px_40px_-12px_rgba(40,30,20,0.4)]"
+              : "dropdown-in rounded-2xl shadow-[0_24px_48px_-20px_rgba(40,30,20,0.45),0_2px_6px_rgba(40,30,20,0.08)]"
+          }`}
         >
+          {sheet && (
+            <div aria-hidden="true" className="sticky -top-2 z-10 -mx-2 -mt-2 mb-1 flex items-center justify-between bg-surface px-5 pb-2 pt-3">
+              <span className="text-sm font-semibold text-ink">
+                {item.name}: {groupFacet.label.toLowerCase()} &amp; {entryFacet.label.toLowerCase()}
+              </span>
+              <span className="h-1 w-9 rounded-full bg-ink/15" />
+            </div>
+          )}
           {groups.map(({ group, entries, groupReason }) => {
             const headingId = `${uid}-group-${group.id}`;
             return (

@@ -151,7 +151,7 @@ export function WorkspaceStudio() {
 
   return (
     <>
-      <main className="mx-auto grid w-full overflow-x-clip max-w-[1680px] flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(400px,440px)] lg:gap-5 lg:px-5 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_460px]">
+      <main className="mx-auto grid w-full grid-cols-[minmax(0,1fr)] overflow-x-clip max-w-[1680px] flex-1 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_minmax(420px,460px)] lg:gap-5 lg:px-5 lg:pb-5 xl:grid-cols-[minmax(0,1fr)_520px]">
         {/* Scene: sticky on phones so every tap below stays visible above. */}
         <section aria-label="Workspace preview" className="sticky top-0 z-20 lg:static lg:min-h-0">
           <WorkspacePreview
@@ -189,7 +189,7 @@ export function WorkspaceStudio() {
           className="flex flex-col gap-3 px-4 pt-4 lg:min-h-0 lg:gap-5 lg:rounded-[28px] lg:bg-surface lg:p-6 lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.25)] xl:p-7"
         >
           <div className="flex items-baseline justify-between gap-3">
-            <h2 id="builder-title" className="panel-title font-display text-[22px] leading-tight lg:text-[34px]">
+            <h2 id="builder-title" className="panel-title min-w-0 font-display text-[22px] leading-tight lg:text-[34px]">
               Build your workspace
             </h2>
             <p className="flex shrink-0 items-baseline gap-3 text-xs text-ink-muted">
@@ -198,7 +198,7 @@ export function WorkspaceStudio() {
                 <button
                   type="button"
                   onClick={startOver}
-                  className="touch-manipulation lg:hidden rounded-full px-1 font-semibold text-ink-muted underline decoration-ink/25 underline-offset-4 transition-colors hover:text-green hover:decoration-green "
+                  className="touch-manipulation rounded-full px-1 font-semibold text-ink-muted underline decoration-ink/25 underline-offset-4 transition-colors hover:text-green hover:decoration-green lg:text-[13px]"
                 >
                   Start over
                 </button>
@@ -248,22 +248,7 @@ export function WorkspaceStudio() {
             />
           </div>
 
-          <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-milk/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mx-0 lg:border-line lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-5 lg:backdrop-blur-none">
-            <div className="mb-3 hidden items-baseline justify-between text-sm lg:flex">
-              <span className="flex items-baseline gap-3 text-ink-muted">
-                Your setup
-                {!isDefault && (
-                  <button
-                    type="button"
-                    onClick={startOver}
-                    className="rounded-full px-1 text-[13px] font-semibold underline decoration-ink/25 underline-offset-4 transition-colors hover:text-green hover:decoration-green"
-                  >
-                    Start over
-                  </button>
-                )}
-              </span>
-              <span className="font-semibold text-ink">{itemsLabel}</span>
-            </div>
+          <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-milk/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mx-0 lg:border-line/70 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-4 lg:backdrop-blur-none">
             <button
               ref={rentButtonRef}
               type="button"
@@ -275,6 +260,11 @@ export function WorkspaceStudio() {
             >
               Rent your setup
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+              {itemCount > 0 && (
+                <span className="ml-1 hidden rounded-full bg-white/15 px-2.5 py-0.5 text-[13px] font-medium lg:inline">
+                  {itemsLabel}
+                </span>
+              )}
             </button>
             {itemCount === 0 && (
               <p id="empty-setup-hint" className="mt-2 text-center text-xs text-ink-muted">

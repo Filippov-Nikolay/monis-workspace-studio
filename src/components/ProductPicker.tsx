@@ -120,7 +120,7 @@ export function ProductPicker({
     );
   };
 
-  const listClass = `grid gap-2 sm:gap-3 lg:grid-cols-1 lg:gap-2 ${layout === "tile" ? "grid-cols-3" : "grid-cols-1"}`;
+  const listClass = `grid gap-2 sm:gap-3 lg:grid-cols-1 lg:gap-3 ${layout === "tile" ? "grid-cols-3" : "grid-cols-1"}`;
 
   // Sections, in catalog order of first appearance.
   const groups = [...new Set(items.map((i) => i.group).filter((g): g is string => Boolean(g)))];
@@ -169,6 +169,11 @@ function Sections({
 }) {
   const navRef = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState(groups[0]);
+  // Section just jumped to: its title flashes so you see where you landed.
+  const [flash, setFlash] = useState<string | null>(null);
+  // While a jump is scrolling, the scroll spy must not overrule the clicked chip
+  // (a section near the end can't reach the top, so the spy would pick another).
+  const lockUntil = useRef(0);
   const groupsKey = groups.join("|");
 
   useEffect(() => {
@@ -178,6 +183,7 @@ function Sections({
     // Scrolls either inside the desktop panel or with the page on phones.
     const scroller = nav.closest<HTMLElement>("#product-panel");
     const update = () => {
+      if (performance.now() < lockUntil.current) return;
       const line = nav.getBoundingClientRect().bottom + 8;
       let active = groups[0];
       for (const g of groups) {
@@ -198,14 +204,46 @@ function Sections({
     };
   }, [category, groupsKey]);
 
+  useEffect(() => {
+    if (!flash) return;
+    const t = setTimeout(() => setFlash(null), 1400);
+    return () => clearTimeout(t);
+  }, [flash]);
+
+  /**
+   * Scroll so the section title sits just below whatever covers the top: the
+   * sticky jump bar inside the desktop panel, or the sticky scene on phones.
+   */
+  const jumpTo = (group: string, clickedAt: number) => {
+    const nav = navRef.current;
+    const section = document.getElementById(sectionId(category, group));
+    if (!nav || !section) return;
+    const behavior: ScrollBehavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    const scroller = nav.closest<HTMLElement>("#product-panel");
+    const panelScrolls = scroller && getComputedStyle(scroller).overflowY !== "visible";
+    // Event timestamps share performance.now()'s clock.
+    lockUntil.current = clickedAt + 900;
+    setCurrent(group);
+    setFlash(group);
+    if (scroller && panelScrolls) {
+      const gap = nav.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top + 10;
+      const top = section.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - gap;
+      scroller.scrollTo({ top, behavior });
+    } else {
+      const stage = document.querySelector('[data-variant="stage"]')?.getBoundingClientRect();
+      const covered = stage && stage.top <= 1 ? stage.bottom : 0;
+      window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - covered - 12, behavior });
+    }
+  };
+
   // Index of each section's first card (for the staggered entrance).
   const starts = groups.map((_, i) => groups.slice(0, i).reduce((n, g) => n + countOf(g), 0));
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <nav
         ref={navRef}
         aria-label="Jump to section"
-        className="card-in -mt-1 flex flex-wrap gap-1.5 lg:sticky lg:-top-1 lg:z-10 lg:-mx-3 lg:-mt-2 lg:border-b lg:border-line/70 lg:bg-surface lg:px-3 lg:pb-2.5 lg:pt-2"
+        className="jump-bar card-in -mt-1 flex gap-1.5 overflow-x-auto lg:sticky lg:-top-1 lg:z-10 lg:-mx-3 lg:-mt-2 lg:border-b lg:border-line/70 lg:bg-surface lg:px-3 lg:pb-2.5 lg:pt-2"
       >
         {groups.map((group) => {
           const added = addedOf(group);
@@ -217,12 +255,9 @@ function Sections({
               aria-current={isCurrent ? "true" : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                setCurrent(group);
-                document
-                  .getElementById(sectionId(category, group))
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                jumpTo(group, e.timeStamp);
               }}
-              className={`inline-flex h-8 touch-manipulation items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors duration-200 ${
+              className={`inline-flex h-8 shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors duration-200 ${
                 isCurrent ? "bg-ink text-white" : "bg-tile text-ink-muted hover:bg-green-soft hover:text-green"
               }`}
             >
@@ -244,11 +279,12 @@ function Sections({
         const headingId = `${sectionId(category, group)}-title`;
         const n = countOf(group);
         return (
-          // scroll-margin keeps the section title clear of the sticky jump bar.
-          <section key={group} id={sectionId(category, group)} aria-labelledby={headingId} className="scroll-mt-14">
+          <section key={group} id={sectionId(category, group)} aria-labelledby={headingId}>
             <h3
               id={headingId}
-              className="mb-2 flex items-baseline gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted"
+              className={`-ml-2 mb-2 flex w-fit items-baseline gap-2 rounded-lg px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
+                flash === group ? "bg-green-soft text-green" : "text-ink-muted"
+              }`}
             >
               {group}
               <span className="font-medium normal-case tracking-normal text-ink-muted/70">
