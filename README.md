@@ -2,6 +2,18 @@
 
 An interactive workspace builder for [monis.rent](https://monis.rent), which rents office equipment in Bali. Pick a desk, a chair and accessories, see them together in one room, then review the exact setup before renting.
 
+## Approach
+
+I started from the one moment that matters: you pick something and see that exact item appear in the same room. So the room came first: one camera, one light source and one scale shared by every drawing, so a new desk or lamp simply drops into place. All behaviour is driven by data. The catalog says where each item stands, what it needs and what it doesn't fit with, and a single configuration object feeds the scene, the cards and the summary. That kept every new request (multiple screens, monitor arms, desk sizes, day and night) a matter of adding data rather than special cases. Each change was checked in a real browser with a scripted scenario at desktop and phone widths.
+
+## Why these technologies
+
+- **Next.js, React and TypeScript** were the brief. Next.js deploys to Vercel as-is, and TypeScript keeps the catalog honest: a typo in a slot or an option fails the build.
+- **Tailwind CSS** keeps styling next to the markup, which suits a small component set.
+- **Hand-drawn SVG for the scene, instead of photos or 3D.** I could produce a complete, consistent set myself. The files are small and stay sharp at any size, and they can be lengthened, recoloured or given a night glow in code.
+- **Plain React state, no state library.** One reducer and `localStorage` are enough at this scale.
+- **Playwright scenario** catches regressions across many combinations faster than clicking through them.
+
 ## Run it
 
 ```bash
@@ -200,8 +212,8 @@ All 9 desk × chair combinations with every accessory were reviewed visually. `n
 
 ## With more time
 
-- Pre-rendered or photographic assets in the same anchor system: real product shots on a matched camera, with cast shadows that respond to the selected desk.
-- Persist the configuration in the URL (`?desk=…&chair=…&acc=…`) so a setup can be shared, and the summary could become a real route.
-- Rental details per item (dimensions, availability, rental period) once real data exists, and a handoff to the actual booking flow.
-- A few unit tests for the reducer and `placeAccessory`, plus the Playwright scenario in CI.
-- Small touches: a hover preview of an option before you select it, and swipeable categories on mobile.
+- **Real product imagery.** Real photos or 3D renders of monis.rent's own furniture on one matched camera. The anchor system already supports this.
+- **Shareable setups.** Encode the setup in the URL so it can be shared, and make the summary a real page.
+- **Rental data.** Real data per item (dimensions, price, availability, rental period) and a handoff to the actual booking flow.
+- **Tests in CI.** Unit tests for the fit rules and scene placement, with the browser scenario running on every push.
+- **Wider compatibility.** More of the rules that already exist for arms and desk lengths, applied to everything: weight limits, cable reach, power sockets.
