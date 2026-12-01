@@ -12,8 +12,8 @@ The catalog defines placement, accessory options, dependencies and compatibility
 
 ## Why these technologies
 
-- **Next.js, React and TypeScript** were required by the brief. Next.js supports a standard Vercel deployment, React keeps the interface in sync with the configuration, and TypeScript checks catalog structures and placement definitions during development and builds.
-- **Tailwind CSS** keeps responsive styles close to the components, which suits this project's small component set.
+- **Next.js, Tailwind CSS and Vercel** were required by the brief. Next.js supports a standard Vercel deployment, and Tailwind keeps responsive styles close to the components, which suits this project's small component set.
+- **TypeScript** was my choice: it checks catalog structures and placement definitions during development and builds. React keeps the interface in sync with the configuration.
 - **Hand-drawn SVG assets** let me create a complete scene with consistent perspective and lighting. They stay sharp at different sizes and support changes to desk length, colour and night lighting without a 3D rendering pipeline.
 - **React's built-in state tools** are sufficient for this scope. A reducer handles configuration changes, while `localStorage` preserves the setup, active category and day/night preference between visits.
 - **Playwright** was used for browser verification across desktop and mobile viewports. These checks cover interactions and visual behaviour; a committed test suite and CI automation remain future work.
@@ -29,7 +29,8 @@ npm run lint
 
 Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4 and React 19. No environment variables. It deploys to Vercel as a standard Next.js project, with no extra configuration.
 
-## How it works
+<details>
+<summary>How it works — technical details</summary>
 
 ### The scene
 
@@ -192,6 +193,8 @@ Add one entry to `DESKS`, `CHAIRS` or `ACCESSORIES` in `src/lib/catalog.ts` and 
 - `prefers-reduced-motion` turns off transitions. Exit animations still end immediately, so layers are cleaned up.
 - A selected card shows a green frame, a check badge and the label "Selected" / "Added", so selection doesn't rely on colour alone. Buttons carry `aria-pressed`, focus rings are visible, and a polite live region announces each change.
 - On phones the scene is sticky and the cards fit in a single row, so every tap is visible above without scrolling.
+
+</details>
 
 ## Verified
 
