@@ -51,8 +51,8 @@ function Mark({
         blocked
           ? "border-dashed border-ink/20 bg-transparent text-ink/40"
           : selected
-            ? "border-green bg-green text-white"
-            : "border-ink/15 bg-surface text-ink-muted group-hover:border-green group-hover:bg-green-soft group-hover:text-green"
+            ? "border-accent bg-accent text-white"
+            : "border-ink/15 bg-surface text-ink-muted group-hover:border-accent group-hover:bg-accent-soft group-hover:text-accent"
       }`}
     >
       {blocked ? null : selected ? (
@@ -89,8 +89,8 @@ export function ProductCard({
     <div
       className={`rounded-[20px] border transition-[transform,box-shadow,border-color,background-color] duration-200 ease-out group-hover:-translate-y-0.5 ${
         selected
-          ? "border-green bg-green-soft/60 shadow-[inset_0_0_0_1px_var(--color-green)] group-hover:shadow-[inset_0_0_0_1px_var(--color-green),0_14px_30px_-16px_rgba(31,77,58,0.55)]"
-          : "border-line bg-surface group-hover:border-ink/30 group-hover:bg-white group-hover:shadow-[0_14px_30px_-16px_rgba(60,40,20,0.45)]"
+          ? "border-accent bg-accent-soft/60 shadow-[inset_0_0_0_1px_var(--color-accent)] group-hover:shadow-[inset_0_0_0_1px_var(--color-accent),0_14px_30px_-16px_rgba(86,107,54,0.35)]"
+          : "border-line bg-surface group-hover:border-ink/30 group-hover:bg-white group-hover:shadow-[0_14px_30px_-16px_rgba(38,38,36,0.25)]"
       }`}
     >
       <button
@@ -106,7 +106,7 @@ export function ProductCard({
         <span
           className={`flex shrink-0 items-center justify-center overflow-hidden rounded-[14px] transition-colors duration-200 ${dense ? "lg:h-16 lg:w-[88px]" : "lg:h-[84px] lg:w-[116px]"} ${
             tile ? "max-lg:aspect-[3/2] max-lg:w-full" : "max-lg:h-14 max-lg:w-[76px]"
-          } ${selected ? "bg-[#d5e3d8]" : "bg-tile group-hover:bg-[#e9e0d2]"} ${blocked ? "opacity-50 grayscale" : ""}`}
+          } ${selected ? "bg-tile-selected" : "bg-tile group-hover:bg-tile-hover"} ${blocked ? "opacity-50 grayscale" : ""}`}
         >
           <img
             src={product.thumbnail}

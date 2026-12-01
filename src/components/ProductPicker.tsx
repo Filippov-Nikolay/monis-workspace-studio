@@ -279,14 +279,14 @@ function Sections({
               onClick={(e) => jumpTo(group, e.timeStamp)}
               // A slim ring hugging the pill, keyboard only (buttons don't show it on mouse clicks).
               className={`inline-flex h-8 shrink-0 touch-manipulation items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 ${
-                isCurrent ? "bg-ink text-white" : "bg-tile text-ink-muted hover:bg-green-soft hover:text-green"
+                isCurrent ? "bg-ink text-white" : "bg-tile text-ink-muted hover:bg-accent-soft hover:text-accent"
               }`}
             >
               {group}
               {added > 0 && (
                 <span
                   aria-label={`${added} added`}
-                  className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-green px-1 text-[10px] leading-none text-white"
+                  className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none text-white"
                 >
                   {added}
                 </span>
@@ -304,7 +304,7 @@ function Sections({
             <h3
               id={headingId}
               className={`-ml-2 mb-2 flex w-fit items-baseline gap-2 rounded-lg px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
-                flash === group ? "bg-green-soft text-green" : "text-ink-muted"
+                flash === group ? "bg-accent-soft text-accent" : "text-ink-muted"
               }`}
             >
               {group}

@@ -135,7 +135,7 @@ export function WorkspacePreview({
       aria-label={describeWorkspace(workspace)}
       data-variant={variant}
       data-night={night || undefined}
-      className={`scene-stage relative isolate overflow-hidden bg-[#EFE6D9] ${className}`}
+      className={`scene-stage relative isolate overflow-hidden bg-scene ${className}`}
     >
       <div className="scene-world absolute" style={FRAMING_VARS}>
         <img src={SCENE.room} alt="" draggable={false} className="night-dim absolute inset-0 h-full w-full select-none" />

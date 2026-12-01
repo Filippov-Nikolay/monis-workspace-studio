@@ -18,7 +18,7 @@ export function FacetChips({ item, choices, value, onChange }: FacetChipsProps) 
   if (!item.facets || !current?.facets) return null;
 
   return (
-    <div className="card-in mx-2 flex flex-col gap-2 border-t border-green/15 px-1 pb-2.5 pt-2.5 lg:mx-3 lg:px-0 lg:pb-3">
+    <div className="card-in mx-2 flex flex-col gap-2 border-t border-accent/15 px-1 pb-2.5 pt-2.5 lg:mx-3 lg:px-0 lg:pb-3">
       {item.facets.map((facet) => {
         const cells = facet.values.flatMap((v) => {
           const target = { ...current.facets, [facet.id]: v.id };
@@ -34,7 +34,7 @@ export function FacetChips({ item, choices, value, onChange }: FacetChipsProps) 
             <div
               role="group"
               aria-label={`${facet.label} for ${item.name}`}
-              className="grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-green/15 sm:flex-1"
+              className="grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full bg-white/70 p-1 ring-1 ring-accent/15 sm:flex-1"
             >
               {cells.map(({ value: v, choice }) => {
                 const active = current.facets?.[facet.id] === v.id;
@@ -49,8 +49,8 @@ export function FacetChips({ item, choices, value, onChange }: FacetChipsProps) 
                     onClick={() => onChange(choice.option.id)}
                     className={`h-8 touch-manipulation truncate whitespace-nowrap rounded-full px-2 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200 disabled:cursor-not-allowed disabled:text-ink/30 disabled:line-through ${
                       active
-                        ? "bg-green text-white shadow-[0_4px_10px_-4px_rgba(31,77,58,0.7)]"
-                        : "text-ink-muted enabled:hover:bg-green-soft enabled:hover:text-green"
+                        ? "bg-accent text-white shadow-[0_4px_10px_-4px_rgba(86,107,54,0.7)]"
+                        : "text-ink-muted enabled:hover:bg-accent-soft enabled:hover:text-accent"
                     }`}
                   >
                     {v.swatch ? (

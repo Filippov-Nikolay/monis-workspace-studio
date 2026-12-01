@@ -58,13 +58,13 @@ export function SetupSummary({ open, workspace, night = false, onEdit }: SetupSu
       onClick={(e) => {
         if (e.target === e.currentTarget) onEdit();
       }}
-      className="summary-dialog m-0 max-h-none w-full max-w-none bg-milk p-0 text-ink backdrop:bg-ink/40 backdrop:backdrop-blur-[2px] max-sm:h-dvh sm:m-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:rounded-3xl sm:shadow-2xl"
+      className="summary-dialog m-0 max-h-none w-full max-w-none bg-canvas p-0 text-ink backdrop:bg-ink/40 backdrop:backdrop-blur-[2px] max-sm:h-dvh sm:m-auto sm:max-h-[calc(100dvh-3rem)] sm:max-w-4xl sm:rounded-3xl sm:shadow-2xl"
     >
       {open && (
         <div className="flex flex-col gap-4 p-4 max-sm:min-h-full sm:gap-5 sm:p-7">
           <header className="flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-green">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
                 Summary
               </p>
               <h2 id="summary-title" className="font-display mt-1 text-[28px] leading-tight sm:text-4xl">
@@ -102,13 +102,13 @@ export function SetupSummary({ open, workspace, night = false, onEdit }: SetupSu
             </div>
           </div>
 
-          <footer className="sticky bottom-0 -mx-4 mt-auto flex flex-col-reverse gap-2 border-t border-line bg-milk px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-0 sm:pt-4">
+          <footer className="sticky bottom-0 -mx-4 mt-auto flex flex-col-reverse gap-2 border-t border-line bg-canvas px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-0 sm:pt-4">
             <p className="text-center text-xs text-ink-muted sm:text-left sm:text-sm">Everything in the picture is included in your setup.</p>
             <button
               type="button"
               data-autofocus
               onClick={onEdit}
-              className="inline-flex h-12 touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 font-semibold text-white transition-colors hover:bg-green-strong"
+              className="inline-flex h-12 touch-manipulation items-center justify-center gap-2 rounded-full bg-accent px-6 font-semibold text-white transition-colors hover:bg-accent-strong"
             >
               <ArrowLeftIcon className="size-4" />
               Edit setup

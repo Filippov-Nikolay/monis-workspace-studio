@@ -160,7 +160,7 @@ export function WorkspaceStudio() {
             key={sceneKey}
             workspace={resolved}
             night={night}
-            className="h-[40svh] min-h-[230px] max-h-[440px] w-full shadow-[0_1px_0_rgba(40,30,20,0.08)] lg:h-full lg:max-h-none lg:rounded-[28px] lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.35)]"
+            className="h-[40svh] min-h-[230px] max-h-[440px] w-full shadow-[0_1px_0_rgba(38,38,36,0.08)] lg:h-full lg:max-h-none lg:rounded-[28px] lg:shadow-[0_1px_2px_rgba(38,38,36,0.06),0_24px_48px_-28px_rgba(38,38,36,0.35)]"
           >
             {/* Day / night: shows what the lamp, screens and light bar do after dark. */}
             <button
@@ -191,7 +191,7 @@ export function WorkspaceStudio() {
               </span>
             </button>
             <div className="pointer-events-none absolute inset-x-5 bottom-5 z-[70] hidden items-end justify-between gap-4 lg:flex">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-surface/80 px-4 py-2.5 text-sm text-ink-muted shadow-[0_8px_24px_-12px_rgba(40,30,20,0.35)] backdrop-blur-md">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-surface/80 px-4 py-2.5 text-sm text-ink-muted shadow-[0_8px_24px_-12px_rgba(38,38,36,0.35)] backdrop-blur-md">
                 {[resolved.desk?.name, resolved.chair?.name]
                   .filter(Boolean)
                   .map((name, i) => (
@@ -217,7 +217,7 @@ export function WorkspaceStudio() {
 
         <section
           aria-labelledby="builder-title"
-          className="flex flex-col gap-3 px-4 pt-4 lg:min-h-0 lg:gap-5 lg:rounded-[28px] lg:bg-surface lg:p-6 lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.25)] xl:p-7"
+          className="flex flex-col gap-3 px-4 pt-4 lg:min-h-0 lg:gap-5 lg:rounded-[28px] lg:bg-surface lg:p-6 lg:shadow-[0_1px_2px_rgba(38,38,36,0.06),0_24px_48px_-28px_rgba(38,38,36,0.25)] xl:p-7"
         >
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="builder-title" className="panel-title min-w-0 font-display text-[22px] leading-tight lg:text-[34px]">
@@ -229,7 +229,7 @@ export function WorkspaceStudio() {
                 <button
                   type="button"
                   onClick={startOver}
-                  className="touch-manipulation rounded-full px-1 font-semibold text-ink-muted underline decoration-ink/25 underline-offset-4 transition-colors hover:text-green hover:decoration-green lg:text-[13px]"
+                  className="touch-manipulation rounded-full px-1 font-semibold text-ink-muted underline decoration-ink/25 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent lg:text-[13px]"
                 >
                   Start over
                 </button>
@@ -257,8 +257,8 @@ export function WorkspaceStudio() {
                 onClick={none.pick}
                 className={`inline-flex h-8 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors duration-200 ${
                   none.on
-                    ? "border-green bg-green text-white"
-                    : "border-line bg-surface text-ink-muted hover:border-green hover:bg-green-soft hover:text-green"
+                    ? "border-accent bg-accent text-white"
+                    : "border-line bg-surface text-ink-muted hover:border-accent hover:bg-accent-soft hover:text-accent"
                 }`}
               >
                 {none.on && <CheckIcon className="size-3" />}
@@ -279,7 +279,7 @@ export function WorkspaceStudio() {
             />
           </div>
 
-          <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-milk/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mx-0 lg:border-line/70 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-4 lg:backdrop-blur-none">
+          <div className="sticky bottom-0 -mx-4 mt-auto border-t border-line bg-canvas/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:static lg:mx-0 lg:border-line/70 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-4 lg:backdrop-blur-none">
             <button
               ref={rentButtonRef}
               type="button"
@@ -287,7 +287,7 @@ export function WorkspaceStudio() {
               aria-disabled={itemCount === 0 || undefined}
               aria-describedby={itemCount === 0 ? "empty-setup-hint" : undefined}
               aria-haspopup="dialog"
-              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-green px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(31,77,58,0.8)] transition-[background-color,box-shadow] duration-200 hover:bg-green-strong hover:shadow-[0_18px_34px_-12px_rgba(31,77,58,0.95)] active:bg-green-strong aria-disabled:cursor-not-allowed aria-disabled:bg-ink/25 aria-disabled:shadow-none lg:h-14"
+              className="group flex h-12 w-full touch-manipulation items-center justify-center gap-2 rounded-full bg-accent px-6 text-base font-semibold text-white shadow-[0_10px_24px_-12px_rgba(86,107,54,0.8)] transition-[background-color,box-shadow] duration-200 hover:bg-accent-strong hover:shadow-[0_18px_34px_-12px_rgba(86,107,54,0.95)] active:bg-accent-strong aria-disabled:cursor-not-allowed aria-disabled:bg-ink/25 aria-disabled:shadow-none lg:h-14"
             >
               Rent your setup
               <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />

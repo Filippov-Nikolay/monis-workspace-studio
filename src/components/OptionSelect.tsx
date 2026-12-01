@@ -165,7 +165,7 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
   const currentEntry = current ? entryOf(current) : undefined;
 
   return (
-    <div ref={rootRef} className="card-in relative mx-2 border-t border-green/15 px-1 pb-3 pt-2.5 lg:mx-3 lg:px-0">
+    <div ref={rootRef} className="card-in relative mx-2 border-t border-accent/15 px-1 pb-3 pt-2.5 lg:mx-3 lg:px-0">
       <span id={labelId} className="mb-1.5 block text-xs font-medium text-ink-muted">
         {groupFacet.label} &amp; {entryFacet.label.toLowerCase()}
       </span>
@@ -182,7 +182,7 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
         className={`flex h-12 w-full touch-manipulation items-center gap-3 rounded-2xl bg-white/85 pl-4 pr-3 text-left ring-1 transition-[box-shadow,background-color] duration-200 ${
-          open ? "ring-2 ring-green" : "ring-green/20 hover:bg-white hover:ring-green/45"
+          open ? "ring-2 ring-accent" : "ring-accent/20 hover:bg-white hover:ring-accent/45"
         }`}
       >
         <span className="min-w-0 flex-1 truncate text-sm">
@@ -192,7 +192,7 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
-          className={`size-4 shrink-0 text-green transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 text-accent transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           fill="none"
         >
           <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -212,8 +212,8 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
           style={place}
           className={`z-[100] overflow-y-auto overscroll-contain bg-surface p-1.5 ring-1 ring-line ${
             sheet
-              ? "sheet-in rounded-3xl p-2 shadow-[0_-12px_40px_-12px_rgba(40,30,20,0.4)]"
-              : "dropdown-in rounded-2xl shadow-[0_24px_48px_-20px_rgba(40,30,20,0.45),0_2px_6px_rgba(40,30,20,0.08)]"
+              ? "sheet-in rounded-3xl p-2 shadow-[0_-12px_40px_-12px_rgba(38,38,36,0.4)]"
+              : "dropdown-in rounded-2xl shadow-[0_24px_48px_-20px_rgba(38,38,36,0.45),0_2px_6px_rgba(38,38,36,0.08)]"
           }`}
         >
           {sheet && (
@@ -253,7 +253,7 @@ export function OptionSelect({ item, choices, value, onChange }: OptionSelectPro
                         disabled
                           ? "cursor-not-allowed text-ink/35"
                           : selected
-                            ? "cursor-pointer bg-green-soft font-semibold text-green"
+                            ? "cursor-pointer bg-accent-soft font-semibold text-accent"
                             : highlighted
                               ? "cursor-pointer bg-tile text-ink"
                               : "cursor-pointer text-ink"

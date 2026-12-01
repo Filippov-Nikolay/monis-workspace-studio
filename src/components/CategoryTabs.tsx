@@ -39,7 +39,7 @@ export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsPr
       {/* One pill that slides between tabs instead of each tab repainting. */}
       <span
         aria-hidden="true"
-        className="tab-indicator absolute inset-y-1 left-1 rounded-full bg-surface shadow-[0_1px_2px_rgba(40,30,20,0.08),0_4px_12px_-4px_rgba(40,30,20,0.18)]"
+        className="tab-indicator absolute inset-y-1 left-1 rounded-full bg-surface shadow-[0_1px_2px_rgba(38,38,36,0.08),0_4px_12px_-4px_rgba(38,38,36,0.18)]"
         style={{
           width: `calc((100% - 0.5rem) / ${tabs.length})`,
           transform: `translateX(${index * 100}%)`,
@@ -67,7 +67,7 @@ export function CategoryTabs({ tabs, active, onChange, panelId }: CategoryTabsPr
             {tab.label}
             {tab.count ? (
               <span
-                className="flex h-5 min-w-5 items-center justify-center rounded-full bg-green px-1.5 text-[11px] leading-none text-white"
+                className="flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] leading-none text-white"
                 aria-label={`${tab.count} added`}
               >
                 {tab.count}

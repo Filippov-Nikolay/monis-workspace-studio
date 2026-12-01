@@ -28,7 +28,7 @@ export function DeskSizePicker({ deskId, value, onChange, variant = "standalone"
       <p
         className={`card-in text-xs text-ink-muted ${
           variant === "card"
-            ? "mx-3 border-t border-green/15 py-2.5"
+            ? "mx-3 border-t border-accent/15 py-2.5"
             : "mt-3 rounded-[20px] border border-dashed border-line px-4 py-3"
         } ${className}`}
       >
@@ -40,7 +40,7 @@ export function DeskSizePicker({ deskId, value, onChange, variant = "standalone"
     <div
       className={`card-in flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 ${
         variant === "card"
-          ? "mx-3 border-t border-green/15 pb-3 pt-2.5"
+          ? "mx-3 border-t border-accent/15 pb-3 pt-2.5"
           : "mt-3 rounded-[20px] border border-line bg-surface p-3"
       } ${className}`}
     >
@@ -50,7 +50,7 @@ export function DeskSizePicker({ deskId, value, onChange, variant = "standalone"
       <div
         role="group"
         aria-label={`Size of the ${desk.name}`}
-        className={`grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full p-1 sm:flex-1 ${variant === "card" ? "bg-white/70 ring-1 ring-green/15" : "bg-tile"}`}
+        className={`grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full p-1 sm:flex-1 ${variant === "card" ? "bg-white/70 ring-1 ring-accent/15" : "bg-tile"}`}
       >
         {sizes.map((size) => {
           const active = size.id === current;
@@ -64,8 +64,8 @@ export function DeskSizePicker({ deskId, value, onChange, variant = "standalone"
               onClick={() => onChange(size.id)}
               className={`flex h-10 touch-manipulation flex-col items-center justify-center rounded-full px-2 leading-none transition-[background-color,color,box-shadow] duration-200 ${
                 active
-                  ? "bg-green text-white shadow-[0_4px_10px_-4px_rgba(31,77,58,0.7)]"
-                  : "text-ink-muted hover:bg-surface hover:text-green"
+                  ? "bg-accent text-white shadow-[0_4px_10px_-4px_rgba(86,107,54,0.7)]"
+                  : "text-ink-muted hover:bg-surface hover:text-accent"
               }`}
             >
               <span className="text-[13px] font-semibold">{size.label}</span>
