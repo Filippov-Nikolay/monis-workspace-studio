@@ -2,6 +2,8 @@
 
 [Live demo](https://monis-workspace-studio-live.vercel.app/)
 
+![Monis Workspace Studio — an illustrated workspace with a desk, chair, monitors and accessories](src/app/opengraph-image.png)
+
 An interactive workspace builder for [monis.rent](https://monis.rent), which rents office equipment in Bali. Pick a desk, a chair and accessories, see them together in one room, then review the exact setup before renting.
 
 Prepared for the reviewers at Desent. The sections below explain the approach, technology choices and priorities for further development.
@@ -209,7 +211,7 @@ I drove the main path with Playwright in Edge at 1440×900, 375×667, 360×640 a
 
 1. Select the second desk.
 2. Select the second chair.
-3. Add all three accessories.
+3. Add three accessories.
 4. Change the desk.
 5. Remove the lamp.
 6. Open the summary.
