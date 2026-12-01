@@ -133,7 +133,10 @@ The RGB Floor Light is a slim light tube that stands on the floor at the left or
 
 A PC standing on the desk takes its right edge. With two screens, the pair steps left (`yieldTo` on the screen and arm layers), so the PC covers neither of them.
 
-Three screens fill the whole top. There, "On desk" is unavailable (`fits.maxScreens`), and the PC falls back to standing under the desk. The choice is remembered for when two screens come back.
+With three screens, the desk's length decides. Three screens take about 158 cm and a tower about 28 cm more, so "On desk" needs a desk of 185 cm or longer (`fits.deskForScreens`):
+
+- **Graphite Lift XL or XXL:** the three screens step left and the PC stands at the right edge.
+- **Shorter desks:** the option is disabled with that reason, and the PC falls back to under the desk. The choice is remembered, so lengthening the desk puts the PC back on top.
 
 ### Navigating the panel
 

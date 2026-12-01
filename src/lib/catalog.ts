@@ -172,10 +172,11 @@ export interface AccessoryOption {
   fits?: {
     mount?: MountType;
     maxPerArm?: number;
-    /** Only fits with at most this many screens on the desk (no room beside more). */
-    maxScreens?: number;
-    /** Reason shown when maxScreens is exceeded. */
-    screensNote?: string;
+    /**
+     * Needs a desk at least this long once the setup has this many screens
+     * (a tower beside three screens needs a long desk).
+     */
+    deskForScreens?: { screens: number; minCm: number };
   };
   /** Position on each facet of the accessory, e.g. { mount: "clamp", arms: "each" }. */
   facets?: Readonly<Record<string, string>>;
@@ -362,8 +363,9 @@ export const CHAIRS: readonly Chair[] = [
 
 /* Shared drawings, reused by several options. Every screen has a stand-less twin for arms. */
 const ARM = "monitor-arm";
-/** How far screens step left when a PC stands on the desk's right edge. */
+/** How far screens step left when a PC stands on the desk's right edge (two / three screens). */
 const PC_ROOM = { slot: "edgeRight" as const, dx: -48 };
+const PC_ROOM_3 = { slot: "edgeRight" as const, dx: -64 };
 const screen = (file: string, width: number, height: number, x: number, y: number) => ({
   src: `/scene/accessories/${file}.svg`,
   srcWhen: { accessory: ARM, src: `/scene/accessories/${file}-arm.svg` },
@@ -427,7 +429,12 @@ const armOptions = (): AccessoryOption[] =>
           height: 240,
           anchor: { x: 250, y: 220 },
           // Arms for two screens follow the pair when it steps aside for a PC.
-          place: { on: "surface" as const, slot: "center" as const, dx, ...(Number(screens) === 2 ? { yieldTo: PC_ROOM } : {}) },
+          place: {
+            on: "surface" as const,
+            slot: "center" as const,
+            dx,
+            ...(Number(screens) === 2 ? { yieldTo: PC_ROOM } : Number(screens) === 3 ? { yieldTo: PC_ROOM_3 } : {}),
+          },
           z: 0,
           screens: Number(screens),
           holds,
@@ -491,9 +498,10 @@ export const ACCESSORIES: readonly Accessory[] = [
         fullName: "3 × 24-inch 4K Monitors",
         screens: 3,
         layers: [
-          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -212 }, z: 1 },
-          { id: "center", ...MONITOR_24, place: { on: "surface", slot: "center" }, z: 2 },
-          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 212 }, z: 1 },
+          // On a desk long enough for a PC beside them, the three screens step left to make room.
+          { id: "left", ...MONITOR_24_LEFT, place: { on: "surface", slot: "center", dx: -212, yieldTo: PC_ROOM_3 }, z: 1 },
+          { id: "center", ...MONITOR_24, place: { on: "surface", slot: "center", yieldTo: PC_ROOM_3 }, z: 2 },
+          { id: "right", ...MONITOR_24_RIGHT, place: { on: "surface", slot: "center", dx: 212, yieldTo: PC_ROOM_3 }, z: 1 },
         ],
       },
     ],
@@ -681,8 +689,8 @@ export const ACCESSORIES: readonly Accessory[] = [
         id: "on-desk",
         label: "On desk",
         fullName: "Workstation PC, on the desk",
-        // Three screens take the whole desk top: there is no room for a tower beside them.
-        fits: { maxScreens: 2, screensNote: "no room beside three screens" },
+        // Three screens (~158 cm) plus a tower (~28 cm) need a desk of 185 cm or more.
+        fits: { deskForScreens: { screens: 3, minCm: 185 } },
         layers: [{ ...PC_TOWER, place: { on: "surface", slot: "edgeRight" }, z: 2 }],
       },
     ],
