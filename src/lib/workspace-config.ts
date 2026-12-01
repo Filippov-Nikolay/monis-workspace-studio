@@ -125,6 +125,8 @@ function visibleLayers(option: AccessoryOption, resolved: readonly ResolvedAcces
   const screens = screenCount(resolved);
   return option.layers.filter((layer) => {
     if (layer.screens !== undefined && layer.screens !== screens) return false;
+    if (layer.screensAtLeast !== undefined && screens < layer.screensAtLeast) return false;
+    if (layer.screensAtMost !== undefined && screens > layer.screensAtMost) return false;
     if (layer.place.on !== "mount") return true;
     const { accessory, layer: targetLayer } = layer.place.target;
     return resolved.some((r) => r.item.id === accessory && r.layers.some((l) => l.id === targetLayer));

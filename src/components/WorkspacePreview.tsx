@@ -13,6 +13,8 @@ interface WorkspacePreviewProps {
   /** `stage` is the large editable view, `summary` the compact recap. Same room either way. */
   variant?: "stage" | "summary";
   className?: string;
+  /** Night view: the room darkens, light sources (lamp, screens, light bar, PC) glow. */
+  night?: boolean;
   /** Optional overlay (labels etc.) drawn above the room. */
   children?: ReactNode;
 }
@@ -48,7 +50,17 @@ function framingVars(): CSSProperties {
 }
 const FRAMING_VARS = framingVars();
 
-function Layer({ layer, exiting, onExited }: { layer: SceneLayer; exiting: boolean; onExited: () => void }) {
+function Layer({
+  layer,
+  exiting,
+  night,
+  onExited,
+}: {
+  layer: SceneLayer;
+  exiting: boolean;
+  night: boolean;
+  onExited: () => void;
+}) {
   return (
     <div
       className={`absolute ${exiting ? "layer-out" : "layer-in"} ${layer.moves ? "layer-move" : ""}`}
@@ -59,8 +71,20 @@ function Layer({ layer, exiting, onExited }: { layer: SceneLayer; exiting: boole
         src={layer.src}
         alt=""
         draggable={false}
-        className={`h-full w-full select-none ${layer.flip ? "-scale-x-100" : ""}`}
+        className={`night-dim h-full w-full select-none ${layer.flip ? "-scale-x-100" : ""}`}
       />
+      {/* Its own light: sits right on top of the item, so whatever stands in front
+          of it (the chair) still covers it. Kept mounted so it can fade. */}
+      {layer.glow && (
+        <img
+          src={layer.glow}
+          alt=""
+          draggable={false}
+          className={`night-glow pointer-events-none absolute inset-0 h-full w-full select-none ${
+            layer.flip ? "-scale-x-100" : ""
+          } ${night ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
     </div>
   );
 }
@@ -81,6 +105,7 @@ export function WorkspacePreview({
   workspace,
   variant = "stage",
   className = "",
+  night = false,
   children,
 }: WorkspacePreviewProps) {
   ALL_SCENE_ASSETS.forEach((src) => preload(src, { as: "image", fetchPriority: "low" }));
@@ -109,14 +134,23 @@ export function WorkspacePreview({
       role="img"
       aria-label={describeWorkspace(workspace)}
       data-variant={variant}
+      data-night={night || undefined}
       className={`scene-stage relative isolate overflow-hidden bg-[#EFE6D9] ${className}`}
     >
       <div className="scene-world absolute" style={FRAMING_VARS}>
+        <img src={SCENE.room} alt="" draggable={false} className="night-dim absolute inset-0 h-full w-full select-none" />
+        {/* Night room crossfades in over the day room; its moon and moonlight stay bright. */}
         <img
-          src={SCENE.room}
+          src={SCENE.roomNight}
           alt=""
           draggable={false}
-          className="absolute inset-0 h-full w-full select-none"
+          className={`night-dim night-fade absolute inset-0 h-full w-full select-none ${night ? "opacity-100" : "opacity-0"}`}
+        />
+        <img
+          src={SCENE.roomNightGlow}
+          alt=""
+          draggable={false}
+          className={`night-glow absolute inset-0 h-full w-full select-none ${night ? "opacity-100" : "opacity-0"}`}
         />
         {LAYER_ORDER.map((id) => {
           const layer = current.get(id) ?? leaving.get(id);
@@ -127,6 +161,7 @@ export function WorkspacePreview({
               key={id}
               layer={exiting ? { ...layer, z: layer.z - 1 } : layer}
               exiting={exiting}
+              night={night}
               onExited={() => finishExit(id)}
             />
           );

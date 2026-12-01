@@ -16,6 +16,9 @@ export const SCENE = {
   /** The room is drawn larger than the furnished area so it can be cropped like a photo. */
   world: { x: -600, y: -400, width: 2400, height: 1400 },
   room: "/scene/room.svg",
+  /** Night: the same room without sunlight, plus the light that stays bright (moon, moonlight). */
+  roomNight: "/scene/room-night.svg",
+  roomNightGlow: "/scene/room-night-glow.svg",
   /**
    * What must always stay in frame. The stage scales so this box fits (contain)
    * and lets the rest of the room fill the space (cover).
@@ -129,6 +132,14 @@ export interface AccessoryLayer {
   srcWhen?: { accessory: string; src: string };
   /** Show only when the setup has exactly this many screens (arm drawings per screen count). */
   screens?: number;
+  /** Show only from / up to this many screens (the lamp folds down when screens fill the desk). */
+  screensAtLeast?: number;
+  screensAtMost?: number;
+  /**
+   * Light this item gives off at night: a drawing on the same canvas (so it needs
+   * no placement of its own), drawn over the darkened room.
+   */
+  glow?: string;
   /** Screens this piece carries (a dual arm holds 2) — checked against the option's `maxPerArm`. */
   holds?: number;
   /** Where things can be clipped on (top centre of a screen), inside the asset. */
@@ -143,6 +154,8 @@ export interface AccessoryOption {
   fullName: string;
   /** Add "× n" to the name when the option ends up showing several pieces. */
   countable?: boolean;
+  /** Colour swatch shown instead of a text label in the option picker. */
+  swatch?: string;
   /** Screens this option puts on the desk (monitors). */
   screens?: number;
   /** Compatibility: what the desk must offer and how many screens one piece may carry. */
@@ -325,6 +338,7 @@ const ARM = "monitor-arm";
 const screen = (file: string, width: number, height: number, x: number, y: number) => ({
   src: `/scene/accessories/${file}.svg`,
   srcWhen: { accessory: ARM, src: `/scene/accessories/${file}-arm.svg` },
+  glow: `/scene/accessories/${file}-glow.svg`,
   width,
   height,
   anchor: { x, y },
@@ -336,7 +350,14 @@ const MONITOR_24 = screen("monitor-24", 276, 239, 138, 219);
 // Each shows its own part of a shared panorama, so they are separate drawings, not mirrors.
 const MONITOR_24_LEFT = screen("monitor-24-left", 263, 239, 133, 219);
 const MONITOR_24_RIGHT = screen("monitor-24-right", 263, 239, 130, 219);
-const PC_TOWER = { id: "tower", src: "/scene/accessories/pc-tower.svg", width: 170, height: 236, anchor: { x: 90, y: 212 } };
+const PC_TOWER = {
+  id: "tower",
+  src: "/scene/accessories/pc-tower.svg",
+  glow: "/scene/accessories/pc-tower-glow.svg",
+  width: 170,
+  height: 236,
+  anchor: { x: 90, y: 212 },
+};
 
 const SPEAKER = { src: "/scene/accessories/speaker.svg", width: 110, height: 134, anchor: { x: 51, y: 120 } };
 
@@ -389,6 +410,7 @@ const armOptions = (): AccessoryOption[] =>
 const lightBarOn = (screen: string): AccessoryLayer => ({
   id: `bar-${screen}`,
   src: "/scene/accessories/monitor-light-bar.svg",
+  glow: "/scene/accessories/monitor-light-bar-glow.svg",
   width: 260,
   height: 110,
   anchor: { x: 130, y: 29 },
@@ -587,7 +609,7 @@ export const ACCESSORIES: readonly Accessory[] = [
             width: 280,
             height: 54,
             anchor: { x: 140, y: 40 },
-            place: { on: "surface", slot: "center", dx: -40, dy: 2 },
+            place: { on: "surface", slot: "center", dy: 2 },
             z: 5,
           },
         ],
@@ -639,15 +661,66 @@ export const ACCESSORIES: readonly Accessory[] = [
           {
             id: "lamp",
             src: "/scene/accessories/desk-lamp.svg",
-            width: 250,
+            glow: "/scene/accessories/desk-lamp-glow.svg",
+            width: 340,
             height: 260,
             anchor: { x: 70, y: 236 },
             place: { on: "surface", slot: "left" },
             z: 4,
+            screensAtMost: 1,
+          },
+          {
+            // Two or three screens fill the back of the desk: the arm folds down so the
+            // shade hangs under the screens and lights the work area instead of a screen.
+            id: "lamp",
+            src: "/scene/accessories/desk-lamp-low.svg",
+            glow: "/scene/accessories/desk-lamp-low-glow.svg",
+            width: 340,
+            height: 260,
+            anchor: { x: 70, y: 236 },
+            place: { on: "surface", slot: "left" },
+            z: 4,
+            screensAtLeast: 2,
           },
         ],
       },
     ],
+  },
+  {
+    id: "orb-lamp",
+    group: "Extras",
+    category: "accessory",
+    name: "RGB Orb Lamp",
+    detail: "Frosted glass, pick a colour",
+    thumbnail: "/scene/accessories/orb-lamp-thumb.svg",
+    optionsLabel: "Colour",
+    options: (
+      [
+        ["warm", "Warm", "#FFC77A"],
+        ["teal", "Teal", "#3FD6CC"],
+        ["violet", "Violet", "#A487FF"],
+        ["coral", "Coral", "#FF7F6E"],
+        ["lime", "Lime", "#A8E36C"],
+      ] as const
+    ).map(([id, label, swatch]) => ({
+      id,
+      label,
+      swatch,
+      fullName: `RGB Orb Lamp, ${label.toLowerCase()}`,
+      layers: [
+        {
+          id: "orb",
+          src: `/scene/accessories/orb-lamp-${id}.svg`,
+          glow: `/scene/accessories/orb-lamp-${id}-glow.svg`,
+          width: 280,
+          height: 250,
+          anchor: { x: 140, y: 208 },
+          // Back-left corner; steps in towards the middle when the desk lamp stands there.
+          place: { on: "surface", slot: "left", dy: -2, yieldTo: { slot: "left", dx: 150 } },
+          z: 3,
+        },
+      ],
+    })) as unknown as readonly [AccessoryOption, ...AccessoryOption[]],
   },
   {
     id: "pothos-plant",
@@ -698,10 +771,14 @@ export const getOption = (accessory: Accessory, optionId: string | undefined): A
 export const ALL_SCENE_ASSETS: readonly string[] = [
   ...new Set([
     SCENE.room,
+    SCENE.roomNight,
+    SCENE.roomNightGlow,
     ...DESKS.flatMap((d) => deskSizes(d).map((size) => sizedDesk(d, size.id).scene.src)),
     ...CHAIRS.map((c) => c.scene.src),
     ...ACCESSORIES.flatMap((a) =>
-      a.options.flatMap((o) => o.layers.flatMap((l) => (l.srcWhen ? [l.src, l.srcWhen.src] : [l.src]))),
+      a.options.flatMap((o) =>
+        o.layers.flatMap((l) => [l.src, ...(l.srcWhen ? [l.srcWhen.src] : []), ...(l.glow ? [l.glow] : [])]),
+      ),
     ),
   ]),
 ];

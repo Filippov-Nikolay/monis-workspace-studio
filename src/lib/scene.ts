@@ -20,6 +20,8 @@ export interface SceneLayer {
   height: number;
   z: number;
   flip?: boolean;
+  /** Night light drawn on the same canvas (see AccessoryLayer.glow). */
+  glow?: string;
   /** Glides to a new position (accessories follow the tabletop when the desk changes). */
   moves?: boolean;
 }
@@ -78,6 +80,7 @@ export function buildScene({ desk, deskSize, chair, accessories }: ResolvedWorks
       ...pos,
       z: (layer.place.on === "floor" ? LAYER_Z.floor : LAYER_Z.accessory) + layer.z,
       flip: layer.flip,
+      glow: layer.glow,
       moves: true,
     };
   };

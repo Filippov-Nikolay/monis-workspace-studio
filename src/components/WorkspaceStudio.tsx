@@ -8,7 +8,7 @@ import { CategoryTabs, tabId } from "./CategoryTabs";
 import { ProductPicker } from "./ProductPicker";
 import { SetupSummary } from "./SetupSummary";
 import { WorkspacePreview } from "./WorkspacePreview";
-import { ArrowRightIcon, CheckIcon } from "./icons";
+import { ArrowRightIcon, CheckIcon, MoonIcon, SunIcon } from "./icons";
 
 const PANEL_ID = "product-panel";
 
@@ -37,6 +37,7 @@ export function WorkspaceStudio() {
   const [sceneKey, setSceneKey] = useState(0);
   const [direction, setDirection] = useState(1);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [night, setNight] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const rentButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -98,6 +99,7 @@ export function WorkspaceStudio() {
     if (saved) {
       replaceConfig(saved.config);
       setActiveCategory(saved.category);
+      setNight(saved.night);
       setSceneKey((k) => k + 1);
     }
     setRestored(true);
@@ -107,8 +109,8 @@ export function WorkspaceStudio() {
 
   // …and remember every change afterwards.
   useEffect(() => {
-    if (restored) saveSetup({ config, category: activeCategory });
-  }, [restored, config, activeCategory]);
+    if (restored) saveSetup({ config, category: activeCategory, night });
+  }, [restored, config, activeCategory, night]);
 
   const isDefault =
     config.deskId === DEFAULT_CONFIG.deskId &&
@@ -157,8 +159,37 @@ export function WorkspaceStudio() {
           <WorkspacePreview
             key={sceneKey}
             workspace={resolved}
+            night={night}
             className="h-[40svh] min-h-[230px] max-h-[440px] w-full shadow-[0_1px_0_rgba(40,30,20,0.08)] lg:h-full lg:max-h-none lg:rounded-[28px] lg:shadow-[0_1px_2px_rgba(40,30,20,0.06),0_24px_48px_-28px_rgba(60,40,20,0.35)]"
           >
+            {/* Day / night: shows what the lamp, screens and light bar do after dark. */}
+            <button
+              type="button"
+              aria-pressed={night}
+              aria-label="Night view"
+              onClick={() => {
+                setNight((n) => !n);
+                setAnnouncement(night ? "Day view" : "Night view");
+              }}
+              className="group absolute right-3 top-3 z-[70] flex h-9 touch-manipulation items-center gap-1 rounded-full bg-surface/85 p-1 text-xs font-semibold shadow-[0_8px_24px_-12px_rgba(20,20,40,0.45)] ring-1 ring-black/5 backdrop-blur-md lg:right-5 lg:top-5 lg:h-10"
+            >
+              <span
+                className={`flex h-full items-center gap-1.5 rounded-full px-2.5 transition-colors duration-300 ${
+                  night ? "text-ink-muted group-hover:text-ink" : "bg-white text-ink shadow-sm"
+                }`}
+              >
+                <SunIcon className="size-4" />
+                <span className="hidden sm:inline">Day</span>
+              </span>
+              <span
+                className={`flex h-full items-center gap-1.5 rounded-full px-2.5 transition-colors duration-300 ${
+                  night ? "bg-[#1F2A44] text-white shadow-sm" : "text-ink-muted group-hover:text-ink"
+                }`}
+              >
+                <MoonIcon className="size-4" />
+                <span className="hidden sm:inline">Night</span>
+              </span>
+            </button>
             <div className="pointer-events-none absolute inset-x-5 bottom-5 z-[70] hidden items-end justify-between gap-4 lg:flex">
               <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl bg-surface/80 px-4 py-2.5 text-sm text-ink-muted shadow-[0_8px_24px_-12px_rgba(40,30,20,0.35)] backdrop-blur-md">
                 {[resolved.desk?.name, resolved.chair?.name]
@@ -279,7 +310,7 @@ export function WorkspaceStudio() {
         {announcement}
       </p>
 
-      <SetupSummary open={summaryOpen} workspace={resolved} onEdit={closeSummary} />
+      <SetupSummary open={summaryOpen} workspace={resolved} night={night} onEdit={closeSummary} />
     </>
   );
 }

@@ -10,6 +10,8 @@ import { ArrowLeftIcon } from "./icons";
 interface SetupSummaryProps {
   open: boolean;
   workspace: ResolvedWorkspace;
+  /** Show the room the way the user last saw it (day or night). */
+  night?: boolean;
   onEdit: () => void;
 }
 
@@ -30,7 +32,7 @@ function Row({ label, product, name }: { label: string; product: Product; name?:
 }
 
 /** Recap of the configuration. Uses the very same WorkspacePreview as the builder. */
-export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
+export function SetupSummary({ open, workspace, night = false, onEdit }: SetupSummaryProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -76,6 +78,7 @@ export function SetupSummary({ open, workspace, onEdit }: SetupSummaryProps) {
             <WorkspacePreview
               workspace={workspace}
               variant="summary"
+              night={night}
               className="aspect-[4/3] w-full rounded-2xl ring-1 ring-line sm:aspect-[3/2]"
             />
 

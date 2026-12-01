@@ -132,6 +132,32 @@ html:has(dialog[open]) {
   }
 }
 
+/* ---- Day / night ----------------------------------------------------------
+   At night every drawing is dimmed and cooled; light sources add their glow
+   drawings on top with a "screen" blend, so they read as emitting light. */
+.night-dim {
+  transition: filter 600ms ease;
+}
+[data-night] .night-dim {
+  /* Neutral dim only: a hue shift would turn plants purple. The cool night tone
+     comes from room-night.svg itself. */
+  filter: brightness(0.5) saturate(0.72);
+}
+/* The stage backdrop must darken too, or any hairline gap would glow. */
+.scene-stage {
+  transition: background-color 600ms ease;
+}
+.scene-stage[data-night] {
+  background-color: #2a2b33;
+}
+.night-fade,
+.night-glow {
+  transition: opacity 600ms ease;
+}
+.night-glow {
+  mix-blend-mode: screen;
+}
+
 /* ---- Panel motion -------------------------------------------------------- */
 .tab-indicator {
   transition: transform 320ms cubic-bezier(0.3, 0.8, 0.25, 1);

@@ -7,6 +7,8 @@ export const STORAGE_KEY = "monis-workspace:v1";
 export interface SavedSetup {
   config: WorkspaceConfig;
   category: Category;
+  /** Night view of the room. */
+  night: boolean;
 }
 
 /**
@@ -17,7 +19,7 @@ export function loadSetup(): SavedSetup | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw) as { config?: Partial<WorkspaceConfig>; category?: string };
+    const data = JSON.parse(raw) as { config?: Partial<WorkspaceConfig>; category?: string; night?: unknown };
     const c: Partial<WorkspaceConfig> = data.config ?? {};
     // null is a valid choice ("No desk"); an unknown id falls back to the default.
     const deskId = c.deskId === null ? null : (DESKS.find((d) => d.id === c.deskId)?.id ?? DESKS[0].id);
@@ -31,7 +33,7 @@ export function loadSetup(): SavedSetup | null {
     }
     const category = CATEGORIES.find((cat) => cat.id === data.category)?.id ?? "desk";
     const deskSize = getDeskSize(c.deskSize).id;
-    return { config: { deskId, deskSize, chairId, accessoryIds, accessoryOptions }, category };
+    return { config: { deskId, deskSize, chairId, accessoryIds, accessoryOptions }, category, night: data.night === true };
   } catch {
     return null; // private mode, blocked storage or malformed data: start fresh
   }

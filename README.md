@@ -107,6 +107,22 @@ Front-row items sit nearer the desk edge through the `dy` placement field.
 
 The chair stands pulled out to the right, like in a room photo, so the front of the desk stays visible.
 
+### Day and night
+
+A Day / Night switch on the stage shows what the light sources do after dark. The choice is remembered and the summary uses it too.
+
+At night:
+
+- every drawing is dimmed neutrally with a CSS filter. A hue shift would turn plants purple, so the cool night tone comes from `room-night.svg` instead, which also swaps the sunlit window for a night sky;
+- each light source has a glow drawing on its own canvas (`AccessoryLayer.glow`): lamp, screens, light bar, PC and RGB orb. The glow sits right on top of its item with a `screen` blend, so a chair in front still covers it;
+- the moon and moonlight come from `room-night-glow.svg`.
+
+### Lamps
+
+The architect lamp aims at the keyboard. With two or three screens it switches to a folded, low pose under the screens (`screensAtLeast` / `screensAtMost` on its layers), so it lights the desk instead of covering a screen.
+
+The RGB Orb Lamp comes in five colours, chosen with swatches. It takes the back-left corner, and steps aside (`yieldTo`) when the desk lamp stands there.
+
 ### Navigating the panel
 
 Each category has a "None" choice: no desk, no chair, or no accessories. Without a desk, accessories show that they need one, and an empty setup can't be rented.

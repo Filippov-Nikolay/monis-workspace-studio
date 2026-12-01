@@ -35,9 +35,9 @@ export function OptionChips({ item, choices, value, onChange }: OptionChipsProps
                 type="button"
                 aria-pressed={active}
                 disabled={Boolean(reason)}
-                title={reason ?? undefined}
-                // Digits alone ("2") are unclear to screen readers; name them in full.
-                aria-label={/^\d+$/.test(option.label) ? option.fullName : undefined}
+                title={reason ?? (option.swatch ? option.label : undefined)}
+                // Digits alone ("2") and colour swatches need a spoken name.
+                aria-label={/^\d+$/.test(option.label) || option.swatch ? option.fullName : undefined}
                 onClick={() => onChange(option.id)}
                 className={`h-8 touch-manipulation truncate whitespace-nowrap rounded-full px-2 text-[13px] font-semibold transition-[background-color,color,box-shadow] duration-200 disabled:cursor-not-allowed disabled:text-ink/30 disabled:line-through disabled:decoration-ink/25 ${
                   active
@@ -45,7 +45,18 @@ export function OptionChips({ item, choices, value, onChange }: OptionChipsProps
                     : "text-ink-muted enabled:hover:bg-green-soft enabled:hover:text-green"
                 }`}
               >
-                {option.label}
+                {option.swatch ? (
+                  // Colour choice: a swatch, ringed in white when chosen.
+                  <span
+                    aria-hidden="true"
+                    className={`mx-auto block size-5 rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)] ${
+                      active ? "ring-2 ring-white" : ""
+                    }`}
+                    style={{ background: option.swatch }}
+                  />
+                ) : (
+                  option.label
+                )}
               </button>
             );
           })}

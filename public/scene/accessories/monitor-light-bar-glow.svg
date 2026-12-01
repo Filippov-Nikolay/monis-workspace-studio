@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 260 110" width="260" height="110">
+  <!-- Night glow for monitor-light-bar.svg (same canvas; blended with "screen"). -->
+  <defs>
+    <filter id="b3" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="b8" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
+    <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF4DC" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <polygon points="12,9 188,9 204,80 -4,80" fill="url(#wash)" filter="url(#b8)"/>
+  <rect x="14" y="7" width="172" height="6" rx="3" fill="#FFFBEF" filter="url(#b3)"/>
+</svg>

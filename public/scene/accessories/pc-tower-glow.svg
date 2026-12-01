@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -20 170 236" width="170" height="236">
+  <!-- Night glow for pc-tower.svg (same canvas; blended with "screen"): LED strip, fans, power light. -->
+  <defs>
+    <filter id="b2" x="-80%" y="-20%" width="260%" height="140%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="b8" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>
+  <rect x="20" y="12" width="14" height="168" rx="7" fill="#7FD3A8" opacity="0.55" filter="url(#b8)"/>
+  <rect x="25.5" y="16" width="3" height="160" rx="1.5" fill="#C9F5DD" filter="url(#b2)"/>
+  <ellipse cx="11" cy="46" rx="8" ry="18" fill="#8FD9B4" opacity="0.6" filter="url(#b2)"/>
+  <ellipse cx="11" cy="92" rx="8" ry="18" fill="#8FD9B4" opacity="0.6" filter="url(#b2)"/>
+  <circle cx="67" cy="8" r="5" fill="#C9F5DD" filter="url(#b2)"/>
+</svg>
