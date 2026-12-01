@@ -71,7 +71,7 @@ export function SetupSummary({ open, workspace, night = false, onEdit }: SetupSu
                 Your workspace
               </h2>
             </div>
-            <p className="pb-1 text-sm text-ink-muted">{count} items</p>
+            <p className="pb-1 text-sm text-ink-muted">{count} {count === 1 ? "item" : "items"}</p>
           </header>
 
           <div className="grid gap-5 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] md:items-start">
@@ -103,7 +103,7 @@ export function SetupSummary({ open, workspace, night = false, onEdit }: SetupSu
           </div>
 
           <footer className="sticky bottom-0 -mx-4 mt-auto flex flex-col-reverse gap-2 border-t border-line bg-canvas px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-0 sm:pt-4">
-            <p className="text-center text-xs text-ink-muted sm:text-left sm:text-sm">Everything in the picture is included in your setup.</p>
+            <p className="text-center text-xs text-ink-muted sm:text-left sm:text-sm">Your rental includes the items listed above.</p>
             <button
               type="button"
               data-autofocus

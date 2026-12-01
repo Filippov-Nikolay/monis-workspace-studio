@@ -1,5 +1,7 @@
 # Monis Workspace Studio
 
+[Live demo](https://monis-workspace-studio-live.vercel.app/)
+
 An interactive workspace builder for [monis.rent](https://monis.rent), which rents office equipment in Bali. Pick a desk, a chair and accessories, see them together in one room, then review the exact setup before renting.
 
 Prepared for the reviewers at Desent. The sections below explain the approach, technology choices and priorities for further development.
@@ -16,7 +18,7 @@ The catalog defines placement, accessory options, dependencies and compatibility
 - **TypeScript** was my choice: it checks catalog structures and placement definitions during development and builds. React keeps the interface in sync with the configuration.
 - **Hand-drawn SVG assets** let me create a complete scene with consistent perspective and lighting. They stay sharp at different sizes and support changes to desk length, colour and night lighting without a 3D rendering pipeline.
 - **React's built-in state tools** are sufficient for this scope. A reducer handles configuration changes, while `localStorage` preserves the setup, active category and day/night preference between visits.
-- **Playwright** was used for browser verification across desktop and mobile viewports. These checks cover interactions and visual behaviour; a committed test suite and CI automation remain future work.
+- **Playwright** was used for browser verification across desktop and mobile viewports. These checks cover interactions and visual behaviour; a committed browser test suite and CI automation remain future work. A focused regression test for PC placement runs with `npm test`.
 
 ## Run it
 
@@ -25,9 +27,12 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 npm run lint
+npm test         # compatibility regression test
 ```
 
 Built with Next.js 16 (App Router), TypeScript, Tailwind CSS 4 and React 19. No environment variables. It deploys to Vercel as a standard Next.js project, with no extra configuration.
+
+Vercel Web Analytics is integrated through `@vercel/analytics/next`. Enable Web Analytics in the Vercel project dashboard to collect production page views.
 
 <details>
 <summary>How it works — technical details</summary>
@@ -198,6 +203,8 @@ Add one entry to `DESKS`, `CHAIRS` or `ACCESSORIES` in `src/lib/catalog.ts` and 
 
 ## Verified
 
+`npm test` checks that a PC selected for the tabletop with three monitors falls back under a short desk, remembers the selected placement and returns to the tabletop when the desk is long enough again. It also checks that the original scene placement is restored.
+
 I drove the main path with Playwright in Edge at 1440×900, 375×667, 360×640 and in reduced-motion mode:
 
 1. Select the second desk.
@@ -222,5 +229,5 @@ All 9 desk × chair combinations with every accessory were reviewed visually. `n
 - **Real product imagery.** Replace the illustrative assets with photos or 3D renders of monis.rent's furniture, produced with matching perspective, scale and lighting. The existing anchor system provides a basis for positioning them.
 - **Shareable setups.** Browser persistence already restores a setup on the same device. Next, encode the configuration in a URL so users can share it, and give the summary its own page.
 - **Rental data and booking.** Connect item dimensions, pricing, availability and rental periods to real inventory, then pass the selected setup into the booking flow.
-- **Automated tests in CI.** Add unit tests for compatibility rules, configuration restoration and scene placement. Commit repeatable Playwright scenarios and run them on every push.
+- **Automated tests in CI.** Extend the compatibility regression test to cover more fit rules, configuration restoration and scene placement. Commit repeatable Playwright scenarios and run the test suite on every push.
 - **Broader compatibility rules.** Extend the existing monitor-arm and desk-length checks to cover equipment weight, cable reach and power requirements, using verified product specifications.
