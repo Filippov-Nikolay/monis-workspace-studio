@@ -119,7 +119,7 @@ At night:
 
 ### Lamps
 
-The architect lamp aims at the keyboard. With two or three screens it switches to a folded, low pose under the screens (`screensAtLeast` / `screensAtMost` on its layers), so it lights the desk instead of covering a screen.
+The architect lamp has one natural pose with its shade aimed at the keyboard. With two or three screens it simply stands in front of the left one, as it would on a real desk. Layers can still be limited by screen count (`screensAtLeast` / `screensAtMost`) if a future item needs it.
 
 The RGB Orb Lamp comes in five colours, chosen with swatches. It takes the back-left corner, and steps aside (`yieldTo`) when the desk lamp stands there.
 

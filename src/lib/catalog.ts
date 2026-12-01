@@ -665,22 +665,10 @@ export const ACCESSORIES: readonly Accessory[] = [
             width: 340,
             height: 260,
             anchor: { x: 70, y: 236 },
+            // One natural pose for every setup; with two or three screens it simply
+            // stands in front of the left one, as it would on a real desk.
             place: { on: "surface", slot: "left" },
             z: 4,
-            screensAtMost: 1,
-          },
-          {
-            // Two or three screens fill the back of the desk: the arm folds down so the
-            // shade hangs under the screens and lights the work area instead of a screen.
-            id: "lamp",
-            src: "/scene/accessories/desk-lamp-low.svg",
-            glow: "/scene/accessories/desk-lamp-low-glow.svg",
-            width: 340,
-            height: 260,
-            anchor: { x: 70, y: 236 },
-            place: { on: "surface", slot: "left" },
-            z: 4,
-            screensAtLeast: 2,
           },
         ],
       },
