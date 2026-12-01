@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Category, Product } from "@/lib/catalog";
 import { previewChoices, type ResolvedWorkspace, type WorkspaceConfig } from "@/lib/workspace-config";
-import { DeskSizePicker } from "./DeskSizePicker";
+import { DeskSizePicker, deskLengthsLabel } from "./DeskSizePicker";
 import { OptionChips } from "./OptionChips";
 import { OptionSelect } from "./OptionSelect";
 import { ProductCard } from "./ProductCard";
@@ -57,6 +57,22 @@ export function ProductPicker({
     const selected = isSelected(item.id);
     let extra: ReactNode = null;
     let unavailable: string | null = null;
+    let meta: string | undefined;
+
+    if (item.category === "desk") {
+      meta = deskLengthsLabel(item.id);
+      // Desktop: pick the length right in the selected desk's card (phones get it under the list).
+      if (selected)
+        extra = (
+          <DeskSizePicker
+            variant="card"
+            className="hidden lg:flex"
+            deskId={item.id}
+            value={config.deskSize}
+            onChange={onDeskSize}
+          />
+        );
+    }
 
     if (item.category === "accessory") {
       // Judged on the setup you'd get by adding it (with anything it brings along).
@@ -95,6 +111,7 @@ export function ProductPicker({
           layout={layout}
           dense={dense}
           unavailable={unavailable}
+          meta={meta}
           onActivate={onActivate}
         >
           {extra}
@@ -112,7 +129,7 @@ export function ProductPicker({
       <>
         <ul className={listClass}>{items.map(renderCard)}</ul>
         {category === "desk" && config.deskId && (
-          <DeskSizePicker deskId={config.deskId} value={config.deskSize} onChange={onDeskSize} />
+          <DeskSizePicker className="lg:hidden" deskId={config.deskId} value={config.deskSize} onChange={onDeskSize} />
         )}
       </>
     );

@@ -74,6 +74,8 @@ export interface Desk extends BaseProduct {
   category: "desk";
   /** How a monitor arm can be fixed to this desk (an apron or drawer can block a clamp). */
   mounts: readonly MountType[];
+  /** Lengths this desk is made in (first = its standard length). */
+  sizes: readonly DeskSizeId[];
   scene: SceneBox & {
     /** Where accessories stand on the tabletop (scene units). */
     surface: { y: number; slots: Record<SurfaceSlot, number> };
@@ -182,6 +184,8 @@ export const DESKS: readonly Desk[] = [
     detail: "Light oak, slim tapered legs",
     thumbnail: "/scene/desks/oak-desk.svg",
     mounts: ["clamp"],
+    // Light top on slim legs: made up to 175 cm.
+    sizes: ["standard", "xl"],
     scene: {
       src: "/scene/desks/oak-desk.svg",
       x: 250,
@@ -199,6 +203,8 @@ export const DESKS: readonly Desk[] = [
     detail: "Height-adjustable, steel frame",
     thumbnail: "/scene/desks/graphite-lift-desk.svg",
     mounts: ["clamp", "grommet"],
+    // The lift frame takes tops from 165 to 205 cm.
+    sizes: ["standard", "xl", "xxl"],
     scene: {
       src: "/scene/desks/graphite-lift-desk.svg",
       x: 230,
@@ -217,6 +223,8 @@ export const DESKS: readonly Desk[] = [
     thumbnail: "/scene/desks/teak-drawer-desk.svg",
     // A deep apron and drawer run all round the top: no room for a clamp, no cable hole.
     mounts: [],
+    // Solid teak with a drawer: one size only.
+    sizes: ["standard"],
     scene: {
       src: "/scene/desks/teak-drawer-desk.svg",
       x: 270,
@@ -242,12 +250,25 @@ export const DESK_SIZES = [
 export type DeskSizeId = (typeof DESK_SIZES)[number]["id"];
 export const getDeskSize = (id: string | undefined) => DESK_SIZES.find((s) => s.id === id) ?? DESK_SIZES[0];
 
+/** Sizes a given desk is actually made in. */
+export const deskSizes = (desk: Desk) => DESK_SIZES.filter((s) => desk.sizes.includes(s.id));
+
+/**
+ * The size this desk gets for a wished-for size: that size if the desk is made
+ * in it, otherwise the longest one that is not longer (XXL → XL on the oak desk).
+ */
+export function fitDeskSize(desk: Desk, wanted: string | undefined) {
+  const want = getDeskSize(wanted);
+  const own = deskSizes(desk);
+  return own.filter((s) => s.extra <= want.extra).at(-1) ?? own[0];
+}
+
 /** Tabletop length in cm (scene units are ~4 per cm; asset boxes carry an 80-unit shadow margin). */
 export const deskLengthCm = (desk: Desk) => Math.round((desk.scene.width - 80) / 4 / 5) * 5;
 
 /** The desk in a given length: wider drawing, slots and floor spots moved out with its ends. */
 export function sizedDesk(desk: Desk, sizeId: string | undefined): Desk {
-  const size = getDeskSize(sizeId);
+  const size = fitDeskSize(desk, sizeId);
   if (size.extra === 0) return desk;
   const h = size.extra / 2;
   const { scene } = desk;
@@ -677,7 +698,7 @@ export const getOption = (accessory: Accessory, optionId: string | undefined): A
 export const ALL_SCENE_ASSETS: readonly string[] = [
   ...new Set([
     SCENE.room,
-    ...DESKS.flatMap((d) => DESK_SIZES.map((size) => sizedDesk(d, size.id).scene.src)),
+    ...DESKS.flatMap((d) => deskSizes(d).map((size) => sizedDesk(d, size.id).scene.src)),
     ...CHAIRS.map((c) => c.scene.src),
     ...ACCESSORIES.flatMap((a) =>
       a.options.flatMap((o) => o.layers.flatMap((l) => (l.srcWhen ? [l.src, l.srcWhen.src] : [l.src]))),

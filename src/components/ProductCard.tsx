@@ -13,6 +13,8 @@ interface ProductCardProps {
   /** Compact desktop row for long lists: smaller thumbnail, one-line detail. */
   dense?: boolean;
   onActivate: (id: string) => void;
+  /** Short fact line under the description, e.g. a desk's available lengths. */
+  meta?: string;
   /** Why this item can't go into the current setup (desk / screens), if it can't. */
   unavailable?: string | null;
   /** Extra controls under the card (option picker). */
@@ -72,6 +74,7 @@ export function ProductCard({
   dense = false,
   onActivate,
   unavailable = null,
+  meta,
   children,
 }: ProductCardProps) {
   const tile = layout === "tile";
@@ -122,6 +125,12 @@ export function ProductCard({
           >
             {product.detail}
           </span>
+          {meta && (
+            // Phone tiles stay short; their sizes are shown by the size picker under the list.
+            <span className={`mt-1 text-[11px] font-semibold tracking-wide text-ink-muted/80 lg:text-xs ${tile ? "hidden lg:block" : ""}`}>
+              {meta}
+            </span>
+          )}
         </span>
 
         <Mark selected={selected} mode={mode} layout={layout} blocked={blocked} />

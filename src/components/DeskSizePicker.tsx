@@ -1,26 +1,59 @@
-import { DESK_SIZES, deskLengthCm, getDesk, sizedDesk } from "@/lib/catalog";
+import { deskLengthCm, deskSizes, fitDeskSize, getDesk, sizedDesk } from "@/lib/catalog";
 
 interface DeskSizePickerProps {
   deskId: string;
   value: string;
   onChange: (size: string) => void;
+  /** `card`: inside the selected desk's card (desktop); `standalone`: under the list (phones). */
+  variant?: "card" | "standalone";
+  className?: string;
 }
 
-/** Length of the chosen desk: Standard / XL / XXL, each with its real length in cm. */
-export function DeskSizePicker({ deskId, value, onChange }: DeskSizePickerProps) {
+/** "155–175 cm · 2 sizes" / "145 cm · one size" for a desk card. */
+export function deskLengthsLabel(deskId: string) {
   const desk = getDesk(deskId);
+  const cms = deskSizes(desk).map((s) => deskLengthCm(sizedDesk(desk, s.id)));
+  return cms.length === 1 ? `${cms[0]} cm · one size` : `${cms[0]}–${cms[cms.length - 1]} cm · ${cms.length} sizes`;
+}
+
+/**
+ * Length of the chosen desk, offering only the sizes that desk is made in,
+ * each with its real length in cm. One-size desks just state their length.
+ */
+export function DeskSizePicker({ deskId, value, onChange, variant = "standalone", className = "" }: DeskSizePickerProps) {
+  const desk = getDesk(deskId);
+  const sizes = deskSizes(desk);
+  if (sizes.length < 2)
+    return (
+      <p
+        className={`card-in text-xs text-ink-muted ${
+          variant === "card"
+            ? "mx-3 border-t border-green/15 py-2.5"
+            : "mt-3 rounded-[20px] border border-dashed border-line px-4 py-3"
+        } ${className}`}
+      >
+        The {desk.name} comes in one size: {deskLengthCm(desk)} cm.
+      </p>
+    );
+  const current = fitDeskSize(desk, value).id;
   return (
-    <div className="card-in mt-3 flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-3 sm:flex-row sm:items-center sm:gap-3 lg:mt-3">
+    <div
+      className={`card-in flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3 ${
+        variant === "card"
+          ? "mx-3 border-t border-green/15 pb-3 pt-2.5"
+          : "mt-3 rounded-[20px] border border-line bg-surface p-3"
+      } ${className}`}
+    >
       <span className="shrink-0 text-xs font-medium text-ink-muted sm:w-[5.5rem]">
         Size of the <span className="whitespace-nowrap">{desk.name.split(" ")[0]} desk</span>
       </span>
       <div
         role="group"
         aria-label={`Size of the ${desk.name}`}
-        className="grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full bg-tile p-1 sm:flex-1"
+        className={`grid min-w-0 auto-cols-fr grid-flow-col gap-1 rounded-full p-1 sm:flex-1 ${variant === "card" ? "bg-white/70 ring-1 ring-green/15" : "bg-tile"}`}
       >
-        {DESK_SIZES.map((size) => {
-          const active = size.id === value;
+        {sizes.map((size) => {
+          const active = size.id === current;
           const cm = deskLengthCm(sizedDesk(desk, size.id));
           return (
             <button

@@ -1,7 +1,6 @@
 import {
   ACCESSORIES,
   CHAIRS,
-  DESK_SIZES,
   DESKS,
   LAYER_Z,
   type AccessoryLayer,
@@ -32,7 +31,7 @@ const accessoryLayerKey = (accessoryId: string, layerId: string) => `${accessory
  * walks this list, so DOM order never changes and no layer is re-mounted.
  */
 export const LAYER_ORDER: readonly string[] = [
-  ...DESKS.flatMap((d) => DESK_SIZES.map((size) => `desk:${d.id}:${size.id}`)),
+  ...DESKS.flatMap((d) => d.sizes.map((size) => `desk:${d.id}:${size}`)),
   ...new Set(ACCESSORIES.flatMap((a) => a.options.flatMap((o) => o.layers.map((l) => accessoryLayerKey(a.id, l.id))))),
   ...CHAIRS.map((c) => `chair:${c.id}`),
 ];

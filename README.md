@@ -83,7 +83,17 @@ While an arm is in the setup, screens switch to their stand-less drawings (`srcW
 
 ### Desk sizes and peripherals
 
-Every desk comes in Standard, XL and XXL lengths. XL and XXL add about 20 cm and 40 cm.
+Each desk lists the lengths it is actually made in (`Desk.sizes`):
+
+| Desk | Lengths |
+|---|---|
+| Linden Oak | 155 or 175 cm |
+| Graphite Lift | 165, 185 or 205 cm |
+| Teak Drawer | 145 cm only |
+
+Cards show each desk's range. On desktop the size picker sits inside the selected desk's card; on phones it sits under the list.
+
+The wished-for size is remembered across desks. A desk not made in that size gets its longest size that is not longer (`fitDeskSize`): for example, XXL becomes XL on the oak desk.
 
 The longer drawings are produced from the originals by lengthening, not stretching: the right half moves out, and only parts that cross the middle grow. `sizedDesk()` moves the desk's slots and floor spots out with its ends, so the lamp, the plant and a PC beside the desk follow the edges.
 

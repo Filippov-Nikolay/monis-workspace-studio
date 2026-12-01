@@ -7,6 +7,7 @@ import {
   getChair,
   getDesk,
   getOption,
+  fitDeskSize,
   getDeskSize,
   sizedDesk,
   MOUNT_NEEDS,
@@ -21,7 +22,10 @@ import {
 export interface WorkspaceConfig {
   /** null = "No desk" / "No chair": the user has their own or doesn't need one. */
   deskId: string | null;
-  /** Desk length: "standard" | "xl" | "xxl" (kept when switching desks). */
+  /**
+   * Wished-for desk length: "standard" | "xl" | "xxl". Kept when switching desks;
+   * a desk not made in it gets its closest shorter size.
+   */
   deskSize: string;
   chairId: string | null;
   /** Added accessories, kept in catalog order so every view lists them the same way. */
@@ -181,7 +185,8 @@ export function resolveConfig(config: WorkspaceConfig): ResolvedWorkspace {
   }
   return {
     desk,
-    deskSize: getDeskSize(config.deskSize),
+    // The size actually applied to this desk (may be shorter than the wish).
+    deskSize: desk ? fitDeskSize(getDesk(config.deskId!), config.deskSize) : getDeskSize(config.deskSize),
     chair: config.chairId ? getChair(config.chairId) : null,
     accessories,
   };
